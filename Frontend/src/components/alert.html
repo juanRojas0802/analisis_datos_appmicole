@@ -1,0 +1,42 @@
+<!-- Alert Component - Alertas para mensajes del sistema -->
+<!-- Uso: Mostrar/ocultar según necesidad con JavaScript -->
+
+<div id="alertContainer" class="mb-3">
+  <!-- Los alertas se insertarán aquí dinámicamente -->
+  <!-- Ejemplo de estructura:
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle"></i> Operación realizada con éxito
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  -->
+</div>
+
+<script>
+  /* Función utilitaria para mostrar alertas */
+  function showAlert(message, type = 'info') {
+    const alertHtml = `
+      <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+        <strong>${type.toUpperCase()}:</strong> ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    `;
+    
+    const container = document.getElementById('alertContainer');
+    if (container) {
+      container.innerHTML = alertHtml;
+      
+      // Auto-dismiss después de 5 segundos
+      setTimeout(() => {
+        const alert = container.querySelector('.alert');
+        if (alert) {
+          const bsAlert = new bootstrap.Alert(alert);
+          bsAlert.close();
+        }
+      }, 5000);
+    }
+  }
+</script>
+
+<style>
+  /* Los estilos de alert ya están en Bootstrap y _custom.scss */
+</style>

@@ -1,0 +1,440 @@
+/**
+ * GUÍA DE USO DE LA API - EJEMPLOS CON CURL
+ * 
+ * Este archivo contiene ejemplos de cómo usar los principales endpoints del sistema
+ */
+
+// ============================================
+// 1. AUTENTICACIÓN
+// ============================================
+
+/**
+ * Login - Obtener token JWT
+ * 
+ * Respuesta:
+ * {
+ *   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI...",
+ *   "token_type": "Bearer",
+ *   "expires_in": "7d",
+ *   "usuario": {
+ *     "id": "user-123",
+ *     "nombre": "Admin",
+ *     "apellido": "Sistema",
+ *     "email": "admin@institucion.edu.co",
+ *     "rol": "ADMINISTRADOR",
+ *     "institucionId": "inst-456"
+ *   }
+ * }
+ */
+POST /api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@institucion.edu.co",
+  "password": "admin123"
+}
+
+// ============================================
+// 2. USUARIOS
+// ============================================
+
+/**
+ * Crear usuario (Solo ADMINISTRADOR)
+ */
+POST /api/v1/usuarios
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "Juan",
+  "apellido": "Pérez",
+  "email": "juan.perez@institucion.edu.co",
+  "password": "miPassword123",
+  "rol": "DOCENTE",
+  "institucionId": "inst-456"
+}
+
+/**
+ * Obtener todos los usuarios
+ */
+GET /api/v1/usuarios
+Authorization: Bearer <token>
+
+/**
+ * Obtener usuario por ID
+ */
+GET /api/v1/usuarios/user-123
+Authorization: Bearer <token>
+
+/**
+ * Actualizar usuario
+ */
+PUT /api/v1/usuarios/user-123
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "Juan Carlos",
+  "email": "juancarlos@institucion.edu.co"
+}
+
+/**
+ * Eliminar usuario
+ */
+DELETE /api/v1/usuarios/user-123
+Authorization: Bearer <token>
+
+// ============================================
+// 3. INSTITUCIONES
+// ============================================
+
+/**
+ * Crear institución
+ */
+POST /api/v1/instituciones
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "Colegio Los Andes",
+  "codigoDane": "205001001001",
+  "tipo": "PUBLICA",
+  "direccion": "Carrera 10 # 50-30, Bogotá",
+  "telefono": "+57 1 3456789"
+}
+
+/**
+ * Obtener todas las instituciones
+ */
+GET /api/v1/instituciones
+Authorization: Bearer <token>
+
+/**
+ * Obtener institución por ID
+ */
+GET /api/v1/instituciones/inst-456
+Authorization: Bearer <token>
+
+/**
+ * Actualizar institución
+ */
+PUT /api/v1/instituciones/inst-456
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "Colegio Los Andes Actualizado",
+  "telefono": "+57 1 9876543"
+}
+
+// ============================================
+// 4. ESTUDIANTES
+// ============================================
+
+/**
+ * Crear estudiante
+ */
+POST /api/v1/estudiantes
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "Carlos",
+  "apellido": "Rodríguez",
+  "documento": "1023456789",
+  "fechaNacimiento": "2010-05-15T00:00:00Z",
+  "sexo": "MASCULINO",
+  "cursoId": "curso-123"
+}
+
+/**
+ * Obtener todos los estudiantes
+ */
+GET /api/v1/estudiantes
+Authorization: Bearer <token>
+
+/**
+ * Obtener estudiante por ID
+ */
+GET /api/v1/estudiantes/est-789
+Authorization: Bearer <token>
+
+/**
+ * Actualizar estudiante
+ */
+PUT /api/v1/estudiantes/est-789
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "Carlos Andrés",
+  "cursoId": "curso-456"
+}
+
+// ============================================
+// 5. ACADÉMICA (Grados, Cursos, Años Lectivos)
+// ============================================
+
+/**
+ * Crear grado
+ */
+POST /api/v1/academica/grados
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "numero": 6,
+  "nombreGrado": "Sexto"
+}
+
+/**
+ * Obtener todos los grados
+ */
+GET /api/v1/academica/grados
+Authorization: Bearer <token>
+
+/**
+ * Crear curso
+ */
+POST /api/v1/academica/cursos
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "6-A",
+  "gradoId": "grado-123"
+}
+
+/**
+ * Obtener todos los cursos
+ */
+GET /api/v1/academica/cursos
+Authorization: Bearer <token>
+
+/**
+ * Crear año lectivo
+ */
+POST /api/v1/academica/anos-lectivos
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "año": 2024,
+  "fechaInicio": "2024-01-15T00:00:00Z",
+  "fechaFin": "2024-11-30T00:00:00Z"
+}
+
+/**
+ * Obtener año lectivo activo
+ */
+GET /api/v1/academica/anos-lectivos/activo
+Authorization: Bearer <token>
+
+// ============================================
+// 6. RIESGO (Componentes, Variables, Valores)
+// ============================================
+
+/**
+ * Crear componente de riesgo
+ */
+POST /api/v1/riesgo/componentes
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "ACADEMICO",
+  "descripcion": "Variables relacionadas con el rendimiento académico"
+}
+
+/**
+ * Obtener componentes
+ */
+GET /api/v1/riesgo/componentes
+Authorization: Bearer <token>
+
+/**
+ * Crear variable de riesgo
+ */
+POST /api/v1/riesgo/variables
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "nombre": "Inasistencias",
+  "descripcion": "Número de inasistencias del estudiante",
+  "peso": 0.8,
+  "componenteId": "comp-123"
+}
+
+/**
+ * Obtener variables de riesgo
+ */
+GET /api/v1/riesgo/variables
+Authorization: Bearer <token>
+
+/**
+ * Registrar valor de variable en estudiante
+ */
+POST /api/v1/riesgo/valores
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "valor": 75,
+  "observaciones": "El estudiante ha faltado 8 días en el mes",
+  "estudianteId": "est-789",
+  "variableId": "var-456",
+  "añoLectivoId": "ano-123"
+}
+
+/**
+ * Obtener valores de un estudiante
+ */
+GET /api/v1/riesgo/estudiantes/est-789/valores/ano-123
+Authorization: Bearer <token>
+
+/**
+ * Calcular riesgo de un estudiante
+ * 
+ * Respuesta:
+ * {
+ *   "puntaje": 65.5,
+ *   "nivelRiesgo": "ALTO"
+ * }
+ */
+GET /api/v1/riesgo/estudiantes/est-789/riesgo/ano-123
+Authorization: Bearer <token>
+
+// ============================================
+// 7. ALERTAS
+// ============================================
+
+/**
+ * Crear alerta
+ */
+POST /api/v1/alertas
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "descripcion": "Estudiante en riesgo crítico por inasistencias",
+  "estudianteId": "est-789",
+  "variableId": "var-456",
+  "nivelRiesgoId": "nivel-123",
+  "añoLectivoId": "ano-123"
+}
+
+/**
+ * Obtener alertas activas
+ */
+GET /api/v1/alertas
+Authorization: Bearer <token>
+
+/**
+ * Obtener alertas de un estudiante
+ */
+GET /api/v1/alertas/estudiante/est-789
+Authorization: Bearer <token>
+
+/**
+ * Obtener una alerta por ID
+ */
+GET /api/v1/alertas/alert-123
+Authorization: Bearer <token>
+
+/**
+ * Cerrar alerta
+ */
+PUT /api/v1/alertas/alert-123/cerrar
+Authorization: Bearer <token>
+
+/**
+ * Obtener estadísticas de alertas
+ */
+GET /api/v1/alertas/estadisticas/resumen
+Authorization: Bearer <token>
+
+// ============================================
+// 8. INTERVENCIONES
+// ============================================
+
+/**
+ * Crear intervención
+ */
+POST /api/v1/intervenciones
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "descripcion": "Reunión con estudiante para hablar sobre el bajo rendimiento",
+  "tipo": "ACADEMICA",
+  "observaciones": "El estudiante mostró interés en mejorar",
+  "estudianteId": "est-789",
+  "añoLectivoId": "ano-123"
+}
+
+/**
+ * Obtener todas las intervenciones
+ */
+GET /api/v1/intervenciones
+Authorization: Bearer <token>
+
+/**
+ * Obtener intervenciones de un estudiante
+ */
+GET /api/v1/intervenciones/estudiante/est-789
+Authorization: Bearer <token>
+
+/**
+ * Obtener mis intervenciones (del usuario logueado)
+ */
+GET /api/v1/intervenciones/mi-registro
+Authorization: Bearer <token>
+
+/**
+ * Obtener intervención por ID
+ */
+GET /api/v1/intervenciones/inter-123
+Authorization: Bearer <token>
+
+/**
+ * Actualizar intervención
+ */
+PUT /api/v1/intervenciones/inter-123
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "descripcion": "Seguimiento reunión anterior",
+  "resultado": "EN_PROCESO"
+}
+
+/**
+ * Marcar intervención como completada
+ */
+PUT /api/v1/intervenciones/inter-123/completar
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "observaciones": "Intervención completada exitosamente"
+}
+
+/**
+ * Obtener estadísticas de intervenciones
+ */
+GET /api/v1/intervenciones/estadisticas/resumen
+Authorization: Bearer <token>
+
+// ============================================
+// NOTAS IMPORTANTES
+// ============================================
+
+/**
+ * - Todos los endpoints requieren token JWT en el header Authorization
+ * - Token format: Bearer <token>
+ * - Los tokens expiran en 7 días
+ * - Los roles determinan qué endpoints puede acceder cada usuario
+ * - Las validaciones de DTO se aplican automáticamente
+ * - Las respuestas de error incluyen mensaje descriptivo
+ */

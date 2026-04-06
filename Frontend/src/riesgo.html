@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Riesgo - AppMicole</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon_io/favicon-32x32.png">
+
+  <style>
+    body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .navbar { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .page-header { margin-bottom: 30px; }
+    .page-header h1 { font-size: 2rem; font-weight: 700; color: #333; }
+    .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #007bff; font-weight: 600; margin-bottom: 15px; }
+    .btn-back:hover { color: #0056b3; }
+
+    .section-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 25px; margin-bottom: 30px; }
+    .section-card h3 { font-weight: 700; color: #333; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .section-card h3 i { color: #007bff; }
+
+    .form-inline-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px; }
+    .form-inline-group .form-group { flex: 1; min-width: 150px; }
+    .form-label { font-weight: 600; margin-bottom: 4px; color: #333; font-size: 0.9rem; }
+    .form-control, .form-select { border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px; }
+    .form-control:focus, .form-select:focus { border-color: #007bff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25); }
+
+    .table { margin: 0; }
+    .table thead { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: white; }
+    .table tbody tr { border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+    .table tbody tr:hover { background: #f8f9fa; }
+    .table-container { border-radius: 8px; overflow: hidden; border: 1px solid #e0e0e0; }
+
+    .action-buttons { display: flex; gap: 6px; }
+    .btn-action { padding: 5px 8px; font-size: 0.8rem; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+    .btn-danger-sm { background: #dc3545; color: white; }
+    .btn-danger-sm:hover { background: #c82333; }
+
+    .peso-bar { display: flex; align-items: center; gap: 8px; }
+    .peso-bar .bar { height: 8px; border-radius: 4px; background: #007bff; }
+    .peso-bar span { font-weight: 600; font-size: 0.85rem; min-width: 35px; }
+
+    .badge-comp { padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; background: #e8f4fd; color: #0056b3; }
+
+    .empty-msg { text-align: center; padding: 30px; color: #999; }
+    .empty-msg i { font-size: 2rem; display: block; margin-bottom: 10px; }
+
+    .loading-spinner { display: flex; justify-content: center; align-items: center; padding: 40px; }
+
+    .stats-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px; }
+    .stat-mini { background: white; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .stat-mini-number { font-size: 1.5rem; font-weight: 700; color: #007bff; }
+    .stat-mini-label { color: #666; font-size: 0.85rem; margin-top: 5px; }
+
+    @media (max-width: 768px) {
+      .form-inline-group { flex-direction: column; }
+      .form-inline-group .form-group { min-width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-light">
+    <div class="container-lg">
+      <a class="navbar-brand" href="./home.html"><i class="bi bi-graph-up-arrow"></i> AppMicole</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="./home.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="./estudiantes.html">Estudiantes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./instituciones.html">Instituciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./alertas.html">Alertas</a></li>
+          <li class="nav-item"><a class="nav-link" href="./intervenciones.html">Intervenciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+          <li class="nav-item"><a class="nav-link active" href="./riesgo.html">Riesgo</a></li>
+          <li class="nav-item"><a class="nav-link" href="./reportes.html">Reportes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./asistencias.html">Asistencias</a></li>
+          <li class="nav-item">
+            <button class="btn btn-outline-danger btn-sm" onclick="handleLogout()"><i class="bi bi-box-arrow-right"></i> Salir</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container-lg">
+    <div class="page-header">
+      <a href="./home.html" class="btn-back"><i class="bi bi-chevron-left"></i> Volver</a>
+      <h1><i class="bi bi-shield-exclamation"></i> Configuración de Riesgo</h1>
+      <p class="text-muted">Gestiona los componentes y variables que determinan el riesgo de deserción escolar</p>
+    </div>
+
+    <div id="alertContainer"></div>
+
+    <!-- Stats -->
+    <div class="stats-mini">
+      <div class="stat-mini">
+        <div class="stat-mini-number" id="totalComponentes">0</div>
+        <div class="stat-mini-label">Componentes</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-number" id="totalVariables">0</div>
+        <div class="stat-mini-label">Variables</div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loadingSpinner" class="loading-spinner">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+
+    <div id="mainContent" style="display:none;">
+      <!-- ==================== COMPONENTES ==================== -->
+      <div class="section-card">
+        <h3><i class="bi bi-diagram-3"></i> Componentes de Riesgo</h3>
+        <p class="text-muted mb-3">Los componentes agrupan las variables de riesgo por categorías (ej: Académico, Familiar, Socioeconómico)</p>
+
+        <div class="form-inline-group">
+          <div class="form-group" style="flex: 2;">
+            <label class="form-label">Nombre del componente *</label>
+            <input type="text" class="form-control" id="compNombre" placeholder="Ej: ACADEMICO">
+          </div>
+          <div class="form-group" style="flex: 3;">
+            <label class="form-label">Descripción</label>
+            <input type="text" class="form-control" id="compDescripcion" placeholder="Ej: Variables relacionadas con rendimiento académico">
+          </div>
+          <div class="form-group" style="flex: 0;">
+            <label class="form-label">&nbsp;</label>
+            <button class="btn btn-primary" onclick="crearComponente()" data-role="ADMINISTRADOR">
+              <i class="bi bi-plus-circle"></i> Agregar
+            </button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="table" id="componentesTable" style="display:none;">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Variables</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="componentesBody"></tbody>
+          </table>
+          <div id="componentesEmpty" class="empty-msg" style="display:none;">
+            <i class="bi bi-diagram-3"></i>
+            No hay componentes creados. Agrega el primero arriba.
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VARIABLES ==================== -->
+      <div class="section-card">
+        <h3><i class="bi bi-sliders"></i> Variables de Riesgo</h3>
+        <p class="text-muted mb-3">Las variables son los indicadores específicos que se miden para cada estudiante (ej: Inasistencias, Calificaciones)</p>
+
+        <div class="form-inline-group">
+          <div class="form-group" style="flex: 2;">
+            <label class="form-label">Componente *</label>
+            <select class="form-select" id="varComponente">
+              <option value="">Seleccionar componente...</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 2;">
+            <label class="form-label">Nombre de la variable *</label>
+            <input type="text" class="form-control" id="varNombre" placeholder="Ej: Inasistencias">
+          </div>
+          <div class="form-group" style="flex: 2;">
+            <label class="form-label">Descripción</label>
+            <input type="text" class="form-control" id="varDescripcion" placeholder="Ej: Número de inasistencias">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Peso (0.1-1.0)</label>
+            <input type="number" class="form-control" id="varPeso" min="0.1" max="1.0" step="0.1" value="0.5">
+          </div>
+          <div class="form-group" style="flex: 0;">
+            <label class="form-label">&nbsp;</label>
+            <button class="btn btn-primary" onclick="crearVariable()">
+              <i class="bi bi-plus-circle"></i> Agregar
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter by component -->
+        <div class="mb-3">
+          <select class="form-select" id="varFilterComponente" onchange="applyVarFilter()" style="max-width: 300px;">
+            <option value="">Todas las variables</option>
+          </select>
+        </div>
+
+        <div class="table-container">
+          <table class="table" id="variablesTable" style="display:none;">
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Componente</th>
+                <th>Descripción</th>
+                <th>Peso</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="variablesBody"></tbody>
+          </table>
+          <div id="variablesEmpty" class="empty-msg" style="display:none;">
+            <i class="bi bi-sliders"></i>
+            No hay variables creadas. Primero crea un componente y luego agrega variables.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./js/services/api.service.js"></script>
+  <script src="./js/auth.utils.js"></script>
+  <script>
+    let allComponentes = [];
+    let allVariables = [];
+    let filteredVariables = [];
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!apiService.isAuthenticated()) {
+        window.location.href = './signin.html';
+        return;
+      }
+      loadData();
+    });
+
+    async function loadData() {
+      try {
+        document.getElementById('loadingSpinner').style.display = 'flex';
+        document.getElementById('mainContent').style.display = 'none';
+
+        const [componentes, variables] = await Promise.all([
+          apiService.obtenerComponentes().catch(() => []),
+          apiService.obtenerVariables().catch(() => []),
+        ]);
+
+        allComponentes = Array.isArray(componentes) ? componentes : [];
+        allVariables = Array.isArray(variables) ? variables : [];
+
+        updateStats();
+        renderComponentes();
+        updateComponenteDropdowns();
+        applyVarFilter();
+      } catch (error) {
+        showNotification('Error al cargar datos: ' + error.message, 'danger');
+      } finally {
+        document.getElementById('loadingSpinner').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+      }
+    }
+
+    // ==================== STATS ====================
+    function updateStats() {
+      document.getElementById('totalComponentes').textContent = allComponentes.length;
+      document.getElementById('totalVariables').textContent = allVariables.length;
+    }
+
+    // ==================== COMPONENTES ====================
+    function renderComponentes() {
+      const tbody = document.getElementById('componentesBody');
+      const table = document.getElementById('componentesTable');
+      const empty = document.getElementById('componentesEmpty');
+
+      if (allComponentes.length === 0) {
+        table.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+      }
+
+      table.style.display = 'table';
+      empty.style.display = 'none';
+
+      tbody.innerHTML = allComponentes.map(c => {
+        const varCount = allVariables.filter(v => v.componenteId === c.id).length;
+        return `<tr>
+          <td><strong>${c.nombre || ''}</strong></td>
+          <td>${c.descripcion || '<span class="text-muted">—</span>'}</td>
+          <td><span class="badge bg-primary">${varCount}</span></td>
+          <td>
+            <button class="btn-action btn-danger-sm" onclick="eliminarComponente('${c.id}', '${c.nombre}')" title="Eliminar">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function crearComponente() {
+      const nombre = document.getElementById('compNombre').value.trim();
+      const descripcion = document.getElementById('compDescripcion').value.trim();
+
+      if (!nombre) {
+        showNotification('El nombre del componente es requerido', 'warning');
+        return;
+      }
+
+      try {
+        await apiService.crearComponente({ nombre, descripcion: descripcion || undefined });
+        showNotification('Componente creado correctamente', 'success');
+        document.getElementById('compNombre').value = '';
+        document.getElementById('compDescripcion').value = '';
+        await loadData();
+      } catch (error) {
+        showNotification('Error al crear componente: ' + error.message, 'danger');
+      }
+    }
+
+    async function eliminarComponente(id, nombre) {
+      const varsCount = allVariables.filter(v => v.componenteId === id).length;
+      const msg = varsCount > 0
+        ? `¿Eliminar "${nombre}"? Tiene ${varsCount} variable(s) asociada(s).`
+        : `¿Eliminar el componente "${nombre}"?`;
+
+      if (!confirm(msg)) return;
+
+      try {
+        // The backend doesn't have a DELETE endpoint for componentes yet,
+        // so we'll show a notification
+        showNotification('Eliminación de componentes aún no implementada en el backend', 'info');
+      } catch (error) {
+        showNotification('Error: ' + error.message, 'danger');
+      }
+    }
+
+    // ==================== VARIABLES ====================
+    function updateComponenteDropdowns() {
+      const options = allComponentes.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+
+      document.getElementById('varComponente').innerHTML =
+        '<option value="">Seleccionar componente...</option>' + options;
+
+      document.getElementById('varFilterComponente').innerHTML =
+        '<option value="">Todas las variables</option>' + options;
+    }
+
+    function applyVarFilter() {
+      const filterComp = document.getElementById('varFilterComponente').value;
+      filteredVariables = filterComp
+        ? allVariables.filter(v => v.componenteId === filterComp)
+        : allVariables;
+      renderVariables();
+    }
+
+    function renderVariables() {
+      const tbody = document.getElementById('variablesBody');
+      const table = document.getElementById('variablesTable');
+      const empty = document.getElementById('variablesEmpty');
+
+      if (filteredVariables.length === 0) {
+        table.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+      }
+
+      table.style.display = 'table';
+      empty.style.display = 'none';
+
+      tbody.innerHTML = filteredVariables.map(v => {
+        const comp = allComponentes.find(c => c.id === v.componenteId);
+        const compName = comp ? comp.nombre : (v.componente?.nombre || '—');
+        const peso = v.peso != null ? v.peso : 0.5;
+        const pesoPercent = Math.round(peso * 100);
+
+        return `<tr>
+          <td><strong>${v.nombre || ''}</strong></td>
+          <td><span class="badge-comp">${compName}</span></td>
+          <td>${v.descripcion || '<span class="text-muted">—</span>'}</td>
+          <td>
+            <div class="peso-bar">
+              <div class="bar" style="width: ${pesoPercent}px;"></div>
+              <span>${peso}</span>
+            </div>
+          </td>
+          <td>
+            <button class="btn-action btn-danger-sm" onclick="eliminarVariable('${v.id}', '${v.nombre}')" title="Eliminar">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function crearVariable() {
+      const componenteId = document.getElementById('varComponente').value;
+      const nombre = document.getElementById('varNombre').value.trim();
+      const descripcion = document.getElementById('varDescripcion').value.trim();
+      const peso = parseFloat(document.getElementById('varPeso').value);
+
+      if (!componenteId) {
+        showNotification('Selecciona un componente', 'warning');
+        return;
+      }
+      if (!nombre) {
+        showNotification('El nombre de la variable es requerido', 'warning');
+        return;
+      }
+      if (isNaN(peso) || peso < 0.1 || peso > 1.0) {
+        showNotification('El peso debe estar entre 0.1 y 1.0', 'warning');
+        return;
+      }
+
+      try {
+        await apiService.crearVariable({
+          nombre,
+          descripcion: descripcion || undefined,
+          peso,
+          componenteId,
+        });
+        showNotification('Variable creada correctamente', 'success');
+        document.getElementById('varNombre').value = '';
+        document.getElementById('varDescripcion').value = '';
+        document.getElementById('varPeso').value = '0.5';
+        await loadData();
+      } catch (error) {
+        showNotification('Error al crear variable: ' + error.message, 'danger');
+      }
+    }
+
+    async function eliminarVariable(id, nombre) {
+      if (!confirm(`¿Eliminar la variable "${nombre}"?`)) return;
+
+      try {
+        showNotification('Eliminación de variables aún no implementada en el backend', 'info');
+      } catch (error) {
+        showNotification('Error: ' + error.message, 'danger');
+      }
+    }
+
+    // ==================== UTILS ====================
+    function showNotification(message, type = 'info') {
+      const container = document.getElementById('alertContainer');
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type} alert-dismissible fade show`;
+      alert.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      container.appendChild(alert);
+      setTimeout(() => alert.remove(), 5000);
+    }
+
+    function handleLogout() {
+      apiService.logout();
+    }
+  </script>
+</body>
+
+</html>

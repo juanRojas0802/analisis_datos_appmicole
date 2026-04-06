@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Instituciones - AppMicole</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon_io/favicon-32x32.png">
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+    }
+
+    .page-header {
+      margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #007bff;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .btn-back:hover {
+      color: #0056b3;
+    }
+
+    .controls-section {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      margin-bottom: 25px;
+    }
+
+    .controls-group {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .form-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .form-control, .form-select {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .instituciones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 25px;
+    }
+
+    .institucion-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .institucion-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .card-icon {
+      font-size: 1.8rem;
+      color: #007bff;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #333;
+      margin: 0;
+    }
+
+    .card-info {
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .card-info-label {
+      color: #666;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .card-info-value {
+      color: #333;
+      font-size: 0.95rem;
+      margin-top: 3px;
+    }
+
+    .stats-inline {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .stat-box {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #007bff;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #666;
+      text-transform: uppercase;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .alert-container {
+      margin-bottom: 20px;
+    }
+
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 300px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      color: #ddd;
+      margin-bottom: 15px;
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      .instituciones-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .controls-group {
+        flex-direction: column;
+      }
+
+      .form-group {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-light">
+    <div class="container-lg">
+      <a class="navbar-brand" href="./home.html">
+        <i class="bi bi-building"></i> AppMicole
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="./home.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="./estudiantes.html">Estudiantes</a></li>
+          <li class="nav-item"><a class="nav-link active" href="./instituciones.html">Instituciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./alertas.html">Alertas</a></li>
+          <li class="nav-item"><a class="nav-link" href="./intervenciones.html">Intervenciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+          <li class="nav-item"><a class="nav-link" href="./riesgo.html">Riesgo</a></li>
+          <li class="nav-item"><a class="nav-link" href="./reportes.html">Reportes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./asistencias.html">Asistencias</a></li>
+          <li class="nav-item">
+            <button class="btn btn-outline-danger btn-sm" onclick="handleLogout()">
+              <i class="bi bi-box-arrow-right"></i> Salir
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container-lg">
+    <!-- Page Header -->
+    <div class="page-header">
+      <a href="./home.html" class="btn-back">
+        <i class="bi bi-chevron-left"></i> Volver
+      </a>
+      <h1><i class="bi bi-building"></i> Instituciones</h1>
+      <p class="text-muted">Gestiona las instituciones educativas registradas</p>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" class="alert-container"></div>
+
+    <!-- Controls -->
+    <div class="controls-section">
+      <h3>Filtros</h3>
+      <div class="controls-group">
+        <div class="form-group">
+          <label class="form-label">Buscar:</label>
+          <input type="text" class="form-control" id="searchInput" placeholder="Por nombre, ciudad...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo:</label>
+          <select class="form-select" id="statusFilter">
+            <option value="">Todos</option>
+            <option value="PUBLICA">Pública</option>
+            <option value="PRIVADA">Privada</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="loadInstituciones()">
+          <i class="bi bi-search"></i> Filtrar
+        </button>
+        <button class="btn btn-success" onclick="showCreateModal()" data-role="ADMINISTRADOR">
+          <i class="bi bi-plus-circle"></i> Nueva
+        </button>
+      </div>
+    </div>
+
+    <!-- Instituciones Grid -->
+    <div id="institutionesContainer" class="instituciones-grid">
+      <div class="loading-spinner">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create/Edit Modal -->
+  <div class="modal fade" id="institutionModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="institutionModalTitle">Nueva Institución</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="institutionForm">
+            <input type="hidden" id="formInstitucionId" value="">
+            <div class="mb-3">
+              <label class="form-label">Nombre</label>
+              <input type="text" class="form-control" id="formNombre" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Tipo</label>
+              <select class="form-select" id="formTipo" required>
+                <option value="">Selecciona...</option>
+                <option value="PUBLICA">Pública</option>
+                <option value="PRIVADA">Privada</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Código DANE (opcional)</label>
+              <input type="text" class="form-control" id="formCodigoDane">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Dirección (opcional)</label>
+              <input type="text" class="form-control" id="formDireccion">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Teléfono (opcional)</label>
+              <input type="tel" class="form-control" id="formTelefono">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="saveInstitution()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Estudiantes de Institución -->
+  <div class="modal fade" id="estudiantesModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="estudiantesModalTitle">Estudiantes</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="estudiantesListContainer">
+            <div class="text-center py-4">
+              <div class="spinner-border text-primary" role="status"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <a id="btnAgregarEstudiante" href="./estudiantes.html" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Agregar Estudiante
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- API Service -->
+  <script src="./js/services/api.service.js"></script>
+  <script src="./js/auth.utils.js"></script>
+
+  <script>
+    let modal;
+    let allInstituciones = [];
+
+    function showNotification(message, type = 'success') {
+      const container = document.getElementById('alertContainer');
+      container.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      `;
+      setTimeout(() => { container.innerHTML = ''; }, 4000);
+    }
+
+    async function loadInstituciones() {
+      try {
+        const container = document.getElementById('institutionesContainer');
+        container.innerHTML = `
+          <div class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+          </div>
+        `;
+
+        allInstituciones = await apiService.obtenerInstituciones();
+        renderInstituciones(allInstituciones);
+      } catch (error) {
+        showNotification('Error al cargar instituciones: ' + error.message, 'danger');
+        console.error('Error loading institutions:', error);
+      }
+    }
+
+    function renderInstituciones(instituciones) {
+      const container = document.getElementById('institutionesContainer');
+
+      if (instituciones.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="empty-state-icon"><i class="bi bi-building"></i></div>
+            <h4>No hay instituciones</h4>
+            <p>Crea una nueva institución para comenzar</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = instituciones.map(inst => `
+        <div class="institucion-card">
+          <div class="card-header">
+            <div class="card-icon"><i class="bi bi-building"></i></div>
+            <div>
+              <h3 class="card-title">${inst.nombre}</h3>
+              <small class="text-muted">${inst.tipo || '-'}</small>
+            </div>
+          </div>
+
+          <div class="card-info">
+            <div class="card-info-label">Información</div>
+            <div class="card-info-value">
+              ${inst.codigoDane ? `<i class="bi bi-hash"></i> DANE: ${inst.codigoDane}<br>` : ''}
+              ${inst.direccion ? `<i class="bi bi-geo-alt"></i> ${inst.direccion}<br>` : ''}
+              ${inst.telefono ? `<i class="bi bi-telephone"></i> ${inst.telefono}` : ''}
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="editInstitution('${inst.id}')">
+              <i class="bi bi-pencil"></i> Editar
+            </button>
+            <button class="btn btn-info btn-sm" onclick="viewEstudiantes('${inst.id}')">
+              <i class="bi bi-people"></i> Estudiantes
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="viewDetails('${inst.id}')">
+              <i class="bi bi-eye"></i> Ver
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="deleteInstitution('${inst.id}')">
+              <i class="bi bi-trash"></i> Eliminar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showCreateModal() {
+      document.getElementById('institutionForm').reset();
+      document.getElementById('formInstitucionId').value = '';
+      document.getElementById('institutionModalTitle').textContent = 'Nueva Institución';
+      modal = new bootstrap.Modal(document.getElementById('institutionModal'));
+      modal.show();
+    }
+
+    function editInstitution(id) {
+      const inst = allInstituciones.find(i => i.id === id);
+      if (!inst) return;
+
+      document.getElementById('formInstitucionId').value = inst.id;
+      document.getElementById('formNombre').value = inst.nombre;
+      document.getElementById('formTipo').value = inst.tipo || '';
+      document.getElementById('formCodigoDane').value = inst.codigoDane || '';
+      document.getElementById('formDireccion').value = inst.direccion || '';
+      document.getElementById('formTelefono').value = inst.telefono || '';
+
+      document.getElementById('institutionModalTitle').textContent = 'Editar Institución';
+      modal = new bootstrap.Modal(document.getElementById('institutionModal'));
+      modal.show();
+    }
+
+    async function saveInstitution() {
+      try {
+        const editId = document.getElementById('formInstitucionId').value;
+        const data = {
+          nombre: document.getElementById('formNombre').value.trim(),
+          tipo: document.getElementById('formTipo').value,
+        };
+
+        const codigoDane = document.getElementById('formCodigoDane').value.trim();
+        const direccion = document.getElementById('formDireccion').value.trim();
+        const telefono = document.getElementById('formTelefono').value.trim();
+
+        if (codigoDane) data.codigoDane = codigoDane;
+        if (direccion) data.direccion = direccion;
+        if (telefono) data.telefono = telefono;
+
+        if (!data.nombre || !data.tipo) {
+          showNotification('Nombre y tipo son requeridos', 'warning');
+          return;
+        }
+
+        if (editId) {
+          await apiService.actualizarInstitucion(editId, data);
+          showNotification('Institución actualizada exitosamente', 'success');
+        } else {
+          await apiService.crearInstitucion(data);
+          showNotification('Institución creada exitosamente', 'success');
+        }
+
+        modal.hide();
+        await loadInstituciones();
+      } catch (error) {
+        showNotification('Error al guardar: ' + error.message, 'danger');
+      }
+    }
+
+    function viewDetails(id) {
+      const inst = allInstituciones.find(i => i.id === id);
+      if (!inst) return;
+
+      alert(`Institución: ${inst.nombre}\nTipo: ${inst.tipo || '-'}\nCódigo DANE: ${inst.codigoDane || '-'}\nDirección: ${inst.direccion || '-'}\nTeléfono: ${inst.telefono || '-'}`);
+    }
+
+    async function viewEstudiantes(id) {
+      const inst = allInstituciones.find(i => i.id === id);
+      if (!inst) return;
+
+      document.getElementById('estudiantesModalTitle').textContent = `Estudiantes — ${inst.nombre}`;
+      const container = document.getElementById('estudiantesListContainer');
+      container.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>';
+
+      const modal = new bootstrap.Modal(document.getElementById('estudiantesModal'));
+      modal.show();
+
+      try {
+        const estudiantes = await apiService.request(`/estudiantes?institucionId=${id}`);
+
+        if (!estudiantes.length) {
+          container.innerHTML = '<div class="text-center text-muted py-4"><i class="bi bi-people" style="font-size:2rem"></i><p class="mt-2">No hay estudiantes registrados en esta institución</p></div>';
+          return;
+        }
+
+        let html = `<div class="table-responsive"><table class="table table-hover align-middle">
+          <thead><tr><th>Nombre</th><th>Documento</th><th>Curso</th><th>Sexo</th></tr></thead><tbody>`;
+        estudiantes.forEach(est => {
+          html += `<tr>
+            <td>${est.nombre} ${est.apellido}</td>
+            <td>${est.documento || '-'}</td>
+            <td>${est.curso ? est.curso.nombre : '-'}</td>
+            <td>${est.sexo || '-'}</td>
+          </tr>`;
+        });
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+      } catch (error) {
+        container.innerHTML = `<div class="alert alert-danger">Error al cargar estudiantes: ${error.message}</div>`;
+      }
+    }
+
+    async function deleteInstitution(id) {
+      if (confirm('¿Deseas eliminar esta institución?')) {
+        try {
+          await apiService.eliminarInstitucion(id);
+          showNotification('Institución eliminada', 'success');
+          await loadInstituciones();
+        } catch (error) {
+          showNotification('Error al eliminar: ' + error.message, 'danger');
+        }
+      }
+    }
+
+    function handleLogout() {
+      apiService.logout();
+    }
+
+    function checkAuth() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = './signin.html';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadInstituciones();
+
+      document.getElementById('searchInput').addEventListener('keyup', () => { applyFilters(); });
+      document.getElementById('statusFilter').addEventListener('change', () => { applyFilters(); });
+    });
+
+    function applyFilters() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const statusValue = document.getElementById('statusFilter').value;
+
+      const filtered = allInstituciones.filter(inst => {
+        const matchSearch = inst.nombre.toLowerCase().includes(search) ||
+                           (inst.codigoDane || '').includes(search);
+        
+        const matchStatus = !statusValue || inst.tipo === statusValue;
+
+        return matchSearch && matchStatus;
+      });
+
+      renderInstituciones(filtered);
+    }
+  </script>
+</body>
+
+</html>

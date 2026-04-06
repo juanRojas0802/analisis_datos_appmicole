@@ -1,0 +1,26 @@
+<!-- Form Input Component - Input field reutilizable -->
+<!-- Uso: Usar en formularios con clases definidas en design system -->
+
+<div class="mb-3">
+  <label for="inputName" class="form-label">
+    <i class="bi bi-person-fill"></i> Nombre
+  </label>
+  <input 
+    id="inputName" 
+    type="text" 
+    class="form-control" 
+    placeholder="Ingresa el nombre"
+    required
+  >
+  <div class="invalid-feedback">Este campo es requerido.</div>
+</div>
+
+<style>
+  /* Los estilos ya están definidos en /assets/scss/_custom.scss */
+  /* que incluyen:
+     - .form-control styling
+     - .form-control:focus effects
+     - .form-label styling
+     - .invalid-feedback styling
+  */
+</style>

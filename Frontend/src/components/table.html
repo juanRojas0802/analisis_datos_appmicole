@@ -1,0 +1,37 @@
+<!-- Table Component - Tabla reutilizable para datos -->
+<!-- Uso: Incluir en paginas de listados, adaptar estructura según necesidad -->
+
+<div class="table-container">
+  <table class="table table-hover">
+    <thead class="table-light">
+      <tr>
+        <th>Nombre</th>
+        <th>Email</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Juan Pérez</td>
+        <td>juan@ejemplo.com</td>
+        <td>
+          <span class="badge bg-success">Activo</span>
+        </td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary">Editar</button>
+          <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<style>
+  /* Los estilos ya están definidos en /assets/scss/_custom.scss */
+  /* que incluyen:
+     - .table-container styling
+     - .table-container table styling
+     - Integración con Bootstrap table classes
+  */
+</style>

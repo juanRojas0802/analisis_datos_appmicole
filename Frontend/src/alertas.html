@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Alertas - AppMicole</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon_io/favicon-32x32.png">
+  
+  <!-- Styles -->
+  <script type="module" src="./assets/js/main.js"></script>
+  
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --success: #10b981;
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #ffc107;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+      margin: 0;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-back:hover {
+      color: #0056b3;
+    }
+
+    .filters-section {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .form-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .form-control, .form-select {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .alerta-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-left: 5px solid var(--danger);
+      transition: all 0.3s ease;
+    }
+
+    .alerta-card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .alerta-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+
+    .alerta-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #333;
+      margin: 0;
+    }
+
+    .badge-nivel {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .badge-ALTO {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .badge-MEDIO {
+      background: #ffc107;
+      color: white;
+    }
+
+    .badge-BAJO {
+      background: #28a745;
+      color: white;
+    }
+
+    .alerta-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .detail-item {
+      font-size: 0.9rem;
+    }
+
+    .detail-label {
+      color: #666;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      color: #333;
+    }
+
+    .alerta-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      border-radius: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      color: #ccc;
+      margin-bottom: 15px;
+    }
+
+    .empty-state-text {
+      color: #666;
+      font-size: 1.1rem;
+    }
+
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 200px;
+    }
+
+    .alert-container {
+      margin-bottom: 20px;
+    }
+
+    .pagination-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .stat-box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 0.9rem;
+      margin-top: 5px;
+    }
+
+    @media (max-width: 768px) {
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .filter-group {
+        flex-direction: column;
+      }
+
+      .form-group {
+        min-width: 100%;
+      }
+
+      .alerta-header {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-light">
+    <div class="container">
+      <a class="navbar-brand" href="./home.html">
+        <i class="bi bi-graph-up"></i> AppMicole
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="./home.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="./estudiantes.html">Estudiantes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./instituciones.html">Instituciones</a></li>
+          <li class="nav-item"><a class="nav-link active" href="./alertas.html">Alertas</a></li>
+          <li class="nav-item"><a class="nav-link" href="./intervenciones.html">Intervenciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+          <li class="nav-item"><a class="nav-link" href="./riesgo.html">Riesgo</a></li>
+          <li class="nav-item"><a class="nav-link" href="./reportes.html">Reportes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./asistencias.html">Asistencias</a></li>
+          <li class="nav-item">
+            <button class="btn btn-outline-danger btn-sm" onclick="handleLogout()">
+              <i class="bi bi-box-arrow-right"></i> Salir
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <a href="./home.html" class="btn-back">
+          <i class="bi bi-chevron-left"></i> Volver
+        </a>
+        <h1 class="mt-2"><i class="bi bi-bell"></i> Alertas</h1>
+      </div>
+    </div>
+
+    <!-- Alert Container for Notifications -->
+    <div id="alertContainer" class="alert-container"></div>
+
+    <!-- Statistics -->
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-number" id="statsTotal">0</div>
+        <div class="stat-label">Total de Alertas</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="statsAlto" style="color: #dc3545;">0</div>
+        <div class="stat-label">Alto Riesgo</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="statsMedio" style="color: #ffc107;">0</div>
+        <div class="stat-label">Riesgo Medio</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="statsBajo" style="color: #28a745;">0</div>
+        <div class="stat-label">Bajo Riesgo</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+      <div class="filter-group">
+        <div class="form-group">
+          <label class="form-label">Buscar por estudiante:</label>
+          <input type="text" class="form-control" id="searchInput" placeholder="Nombre o documento">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nivel de riesgo:</label>
+          <select class="form-select" id="filterNivel">
+            <option value="">Todos</option>
+            <option value="ALTO">Alto</option>
+            <option value="MEDIO">Medio</option>
+            <option value="BAJO">Bajo</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="loadAlertas()">
+          <i class="bi bi-search"></i> Filtrar
+        </button>
+        <button class="btn btn-secondary" onclick="resetFilters()">
+          <i class="bi bi-arrow-clockwise"></i> Limpiar
+        </button>
+      </div>
+    </div>
+
+    <!-- Alerts List -->
+    <div id="alertasContainer">
+      <div class="loading-spinner">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Alerta -->
+  <div class="modal fade" id="alertaDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill me-2"></i>Detalle de Alerta</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="alertaDetailBody">
+          <div class="text-center py-4"><div class="spinner-border text-danger"></div></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn btn-success" id="btnDetailIntervencion">
+            <i class="bi bi-plus-circle me-1"></i>Crear Intervención
+          </button>
+          <button type="button" class="btn btn-warning" id="btnDetailCerrar">
+            <i class="bi bi-check-lg me-1"></i>Cerrar alerta
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- API Service -->
+  <script src="./js/services/api.service.js"></script>
+  <script src="./js/auth.utils.js"></script>
+
+  <script>
+    const alertasContainer = document.getElementById('alertasContainer');
+    const alertContainer   = document.getElementById('alertContainer');
+    let allAlertas = [];
+
+    /**
+     * Mostrar notificación
+     */
+    function showNotification(message, type = 'success') {
+      alertContainer.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      `;
+      setTimeout(() => {
+        alertContainer.innerHTML = '';
+      }, 4000);
+    }
+
+    /**
+     * Cargar alertas desde la API
+     */
+    async function loadAlertas() {
+      try {
+        alertasContainer.innerHTML = `
+          <div class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+          </div>
+        `;
+
+        // Intentar obtener alertas de la API
+        const response = await apiService.obtenerAlertasActivas();
+        allAlertas = response.data || response || [];
+
+        // Aplicar filtros locales
+        let filteredAlertas = allAlertas;
+        const searchValue = document.getElementById('searchInput').value.toLowerCase();
+        const nivelValue = document.getElementById('filterNivel').value;
+
+        if (searchValue) {
+          filteredAlertas = filteredAlertas.filter(a => 
+            (a.estudiante?.nombre || '').toLowerCase().includes(searchValue) ||
+            (a.estudiante?.documento || '').includes(searchValue)
+          );
+        }
+
+        if (nivelValue) {
+          filteredAlertas = filteredAlertas.filter(a => a.nivelRiesgo?.nombre === nivelValue);
+        }
+
+        // Actualizar estadísticas
+        updateStats(filteredAlertas);
+
+        // Renderizar alertas
+        if (filteredAlertas.length === 0) {
+          alertasContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <i class="bi bi-inbox"></i>
+              </div>
+              <p class="empty-state-text">No hay alertas que mostrar</p>
+            </div>
+          `;
+          return;
+        }
+
+        alertasContainer.innerHTML = filteredAlertas.map(alerta => `
+          <div class="alerta-card">
+            <div class="alerta-header">
+              <div>
+                <h3 class="alerta-title">
+                  ${alerta.estudiante?.nombre || 'Estudiante'} ${alerta.estudiante?.apellido || ''}
+                </h3>
+              </div>
+              <span class="badge-nivel badge-${alerta.nivelRiesgo?.nombre || 'MEDIO'}">
+                ${alerta.nivelRiesgo?.nombre || 'SIN NIVEL'}
+              </span>
+            </div>
+
+            <div class="alerta-details">
+              <div class="detail-item">
+                <div class="detail-label">Documento:</div>
+                <div class="detail-value">${alerta.estudiante?.documento || '-'}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Variable de Riesgo:</div>
+                <div class="detail-value">${alerta.variable?.componente?.nombre || '-'}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Descripción:</div>
+                <div class="detail-value">${alerta.descripcion || '-'}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Curso:</div>
+                <div class="detail-value">${alerta.estudiante?.curso?.nombre || '-'}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Fecha de Generación:</div>
+                <div class="detail-value">${new Date(alerta.fechaCreacion).toLocaleDateString('es-CO')}</div>
+              </div>
+            </div>
+
+            <div class="alerta-actions">
+              <button class="btn btn-sm btn-info" onclick="verDetalles('${alerta.id}')">
+                <i class="bi bi-eye"></i> Ver detalles
+              </button>
+              <button class="btn btn-sm btn-success" onclick="crearIntervention('${alerta.id}', '${alerta.estudianteId}')">
+                <i class="bi bi-plus"></i> Intervención
+              </button>
+              <button class="btn btn-sm btn-warning" onclick="cerrarAlerta('${alerta.id}')">
+                <i class="bi bi-check-lg"></i> Cerrar
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+      } catch (error) {
+        console.error('Error loading alertas:', error);
+        alertasContainer.innerHTML = `
+          <div class="alert alert-danger">
+            <strong>Error:</strong> No se pudieron cargar las alertas. ${error.message}
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * Actualizar estadísticas
+     */
+    function updateStats(alertas) {
+      const stats = {
+        total: alertas.length,
+        alto: alertas.filter(a => a.nivelRiesgo?.nombre === 'ALTO').length,
+        medio: alertas.filter(a => a.nivelRiesgo?.nombre === 'MEDIO').length,
+        bajo: alertas.filter(a => a.nivelRiesgo?.nombre === 'BAJO').length,
+      };
+
+      document.getElementById('statsTotal').textContent = stats.total;
+      document.getElementById('statsAlto').textContent = stats.alto;
+      document.getElementById('statsMedio').textContent = stats.medio;
+      document.getElementById('statsBajo').textContent = stats.bajo;
+    }
+
+    /**
+     * Cerrar una alerta
+     */
+    async function cerrarAlerta(alertaId) {
+      if (!confirm('¿Estás seguro de que deseas cerrar esta alerta?')) {
+        return;
+      }
+
+      try {
+        await apiService.request(`/alertas/${alertaId}/cerrar`, {
+          method: 'PUT',
+        });
+
+        showNotification('Alerta cerrada correctamente', 'success');
+        loadAlertas();
+      } catch (error) {
+        showNotification('Error al cerrar la alerta: ' + error.message, 'danger');
+      }
+    }
+
+    /**
+     * Ver detalles de alerta
+     */
+    function verDetalles(alertaId) {
+      const alerta = allAlertas.find(a => a.id === alertaId);
+      if (!alerta) return;
+
+      const nivelColor = { ALTO: 'danger', CRITICO: 'dark', MEDIO: 'warning', BAJO: 'success' }[alerta.nivelRiesgo?.nombre] || 'secondary';
+      const fecha      = alerta.fechaCreacion ? new Date(alerta.fechaCreacion).toLocaleString('es-CO') : '-';
+      const fechaCierre = alerta.fechaCierre  ? new Date(alerta.fechaCierre).toLocaleString('es-CO')  : 'Abierta';
+
+      document.getElementById('alertaDetailBody').innerHTML = `
+        <div class="row g-3">
+          <!-- Estudiante -->
+          <div class="col-12">
+            <div class="card border-${nivelColor}">
+              <div class="card-header bg-${nivelColor} text-white fw-bold">
+                <i class="bi bi-person-fill me-2"></i>Estudiante
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6"><strong>Nombre:</strong> ${alerta.estudiante?.nombre || '-'} ${alerta.estudiante?.apellido || ''}</div>
+                  <div class="col-md-6"><strong>Documento:</strong> ${alerta.estudiante?.documento || '-'}</div>
+                  <div class="col-md-6 mt-2"><strong>Curso:</strong> ${alerta.estudiante?.curso?.nombre || '-'}</div>
+                  <div class="col-md-6 mt-2"><strong>Sexo:</strong> ${alerta.estudiante?.sexo || '-'}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Variable de riesgo -->
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header fw-bold"><i class="bi bi-graph-up-arrow me-2"></i>Variable de Riesgo</div>
+              <div class="card-body">
+                <p class="mb-1"><strong>Componente:</strong> ${alerta.variable?.componente?.nombre || '-'}</p>
+                <p class="mb-1"><strong>Variable:</strong> ${alerta.variable?.nombre || '-'}</p>
+                <p class="mb-0"><strong>Nivel:</strong> <span class="badge bg-${nivelColor}">${alerta.nivelRiesgo?.nombre || '-'}</span></p>
+              </div>
+            </div>
+          </div>
+          <!-- Fechas y estado -->
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header fw-bold"><i class="bi bi-calendar3 me-2"></i>Estado</div>
+              <div class="card-body">
+                <p class="mb-1"><strong>Generada:</strong> ${fecha}</p>
+                <p class="mb-1"><strong>Cierre:</strong> ${fechaCierre}</p>
+                <p class="mb-0"><strong>Activa:</strong> <span class="badge ${alerta.activa ? 'bg-danger' : 'bg-secondary'}">${alerta.activa ? 'SÍ' : 'NO'}</span></p>
+              </div>
+            </div>
+          </div>
+          <!-- Descripción -->
+          ${alerta.descripcion ? `
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header fw-bold"><i class="bi bi-chat-text me-2"></i>Descripción</div>
+              <div class="card-body">${alerta.descripcion}</div>
+            </div>
+          </div>` : ''}
+          <!-- Observaciones -->
+          ${alerta.observaciones ? `
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header fw-bold"><i class="bi bi-journal-text me-2"></i>Observaciones</div>
+              <div class="card-body">${alerta.observaciones}</div>
+            </div>
+          </div>` : ''}
+        </div>
+      `;
+
+      // Botones del footer
+      document.getElementById('btnDetailIntervencion').onclick = () => crearIntervention(alertaId, alerta.estudianteId);
+      document.getElementById('btnDetailCerrar').onclick    = () => { cerrarAlerta(alertaId); };
+      if (!alerta.activa) {
+        document.getElementById('btnDetailCerrar').style.display = 'none';
+      } else {
+        document.getElementById('btnDetailCerrar').style.display = '';
+      }
+
+      const m = new bootstrap.Modal(document.getElementById('alertaDetailModal'));
+      m.show();
+    }
+
+    /**
+     * Crear intervención
+     */
+    function crearIntervention(alertaId, estudianteId) {
+      // Navegar a página de crear intervención
+      window.location.href = `./intervenciones.html?estudianteId=${estudianteId}&alertaId=${alertaId}`;
+    }
+
+    /**
+     * Resetear filtros
+     */
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterNivel').value = '';
+      loadAlertas();
+    }
+
+    /**
+     * Logout
+     */
+    function handleLogout() {
+      apiService.logout();
+    }
+
+    /**
+     * Verificar autenticación
+     */
+    function checkAuth() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = './signin.html';
+      }
+    }
+
+    // Inicializar página
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadAlertas();
+    });
+  </script>
+</body>
+
+</html>

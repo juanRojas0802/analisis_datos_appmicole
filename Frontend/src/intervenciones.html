@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Observaciones - AppMicole</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon_io/favicon-32x32.png">
+
+  <style>
+    body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+
+    .navbar { background: white; box-shadow: 0 2px 4px rgba(0,0,0,.1); margin-bottom: 28px; }
+
+    /* ---- Tarjetas de stats ---- */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: white; border-radius: 12px; padding: 18px 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .stat-card .num { font-size: 2rem; font-weight: 800; }
+    .stat-card .lbl { font-size: .8rem; color: #888; margin-top: 2px; }
+    .stat-card.blue .num  { color: #007bff; }
+    .stat-card.gray .num  { color: #6c757d; }
+    .stat-card.green .num { color: #28a745; }
+    .stat-card.yellow .num{ color: #e6a800; }
+    .stat-card.red .num   { color: #dc3545; }
+
+    /* ---- Panel de filtros ---- */
+    .filter-panel { background: white; border-radius: 12px; padding: 18px 22px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 22px; }
+    .filter-panel .row { align-items: flex-end; }
+
+    /* ---- Tabla ---- */
+    .table-panel { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); overflow: hidden; }
+    .table-panel .panel-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid #eee; }
+    .table-panel .panel-header h5 { margin: 0; font-weight: 700; }
+    .table thead { background: linear-gradient(135deg,#007bff,#0056b3); color: white; }
+    .table thead th { border: none; font-weight: 600; padding: 12px 14px; }
+    .table tbody td { padding: 12px 14px; vertical-align: middle; border-color: #f0f0f0; }
+    .table tbody tr:hover { background: #f8f9fa; }
+    .empty-state { text-align: center; padding: 50px 20px; color: #aaa; }
+    .empty-state i { font-size: 3rem; margin-bottom: 12px; }
+
+    /* ---- Badges tipo ---- */
+    .tipo-badge { padding: 4px 10px; border-radius: 20px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+    .tipo-ACADEMICA   { background:#dbeafe; color:#1e40af; }
+    .tipo-PSICOLOGICA { background:#fce7f3; color:#9d174d; }
+    .tipo-FAMILIAR    { background:#d1fae5; color:#065f46; }
+    .tipo-SOCIAL      { background:#fef3c7; color:#92400e; }
+    .tipo-ECONOMICA   { background:#f3e8ff; color:#6b21a8; }
+    .tipo-CONVIVENCIA { background:#fee2e2; color:#991b1b; }
+
+    /* ---- Badges resultado ---- */
+    .res-badge { padding: 4px 10px; border-radius: 20px; font-size: .78rem; font-weight: 600; }
+    .res-PENDIENTE      { background:#e2e8f0; color:#475569; }
+    .res-EN_PROCESO     { background:#fef9c3; color:#854d0e; }
+    .res-COMPLETADA     { background:#dcfce7; color:#166534; }
+    .res-NO_COMPLETADA  { background:#fee2e2; color:#991b1b; }
+    .res-CANCELADA      { background:#f1f5f9; color:#64748b; }
+
+    /* ---- Modal ---- */
+    .modal-header { background: linear-gradient(135deg,#007bff,#0056b3); color: white; }
+    .modal-header .btn-close { filter: brightness(0) invert(1); }
+
+    /* ---- Vista de detalle estudiante (lateral) ---- */
+    .student-badge { display: flex; align-items: center; gap: 10px; background: #f0f4ff; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+    .student-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#007bff,#0056b3); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; flex-shrink: 0; }
+
+    /* ---- Card individual de observación ---- */
+    .obs-card { border-left: 4px solid #007bff; background: #fafafa; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+    .obs-card .obs-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .obs-card .obs-meta { font-size: .8rem; color: #888; margin-top: 4px; }
+    .obs-card .obs-desc { color: #444; font-size: .93rem; margin-bottom: 6px; }
+    .obs-card .obs-notes { font-size: .83rem; color: #666; background: #f0f0f0; border-radius: 6px; padding: 6px 10px; }
+
+    @media (max-width:768px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light">
+    <div class="container-lg">
+      <a class="navbar-brand fw-bold" href="./home.html"><i class="bi bi-people"></i> AppMicole</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="./home.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="./estudiantes.html">Estudiantes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./instituciones.html">Instituciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./alertas.html">Alertas</a></li>
+          <li class="nav-item"><a class="nav-link active fw-semibold" href="./intervenciones.html">Observaciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+          <li class="nav-item"><a class="nav-link" href="./riesgo.html">Riesgo</a></li>
+          <li class="nav-item"><a class="nav-link" href="./reportes.html">Reportes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./asistencias.html">Asistencias</a></li>
+          <li class="nav-item">
+            <button class="btn btn-outline-danger btn-sm" onclick="handleLogout()">
+              <i class="bi bi-box-arrow-right"></i> Salir
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-lg">
+
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+      <div>
+        <a href="./home.html" class="text-primary text-decoration-none fw-semibold small">
+          <i class="bi bi-chevron-left"></i> Volver
+        </a>
+        <h1 class="fw-bold mt-1 mb-0" style="font-size:1.9rem">
+          <i class="bi bi-journal-text text-primary"></i> Observaciones de Estudiantes
+        </h1>
+        <p class="text-muted mb-0">Registra y analiza observaciones por cada estudiante</p>
+      </div>
+      <button class="btn btn-primary" onclick="openNewModal()">
+        <i class="bi bi-plus-circle"></i> Nueva Observación
+      </button>
+    </div>
+
+    <!-- Alert container -->
+    <div id="alertContainer" class="mb-3"></div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card blue"><div class="num" id="stTotal">–</div><div class="lbl">Total</div></div>
+      <div class="stat-card gray"><div class="num" id="stPendiente">–</div><div class="lbl">Pendientes</div></div>
+      <div class="stat-card yellow"><div class="num" id="stEnProceso">–</div><div class="lbl">En Proceso</div></div>
+      <div class="stat-card green"><div class="num" id="stCompletada">–</div><div class="lbl">Completadas</div></div>
+      <div class="stat-card red"><div class="num" id="stNoCompletada">–</div><div class="lbl">No completadas</div></div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filter-panel">
+      <div class="row g-3">
+        <!-- Fila 1: Encadenados -->
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Institución</label>
+          <select class="form-select" id="fInstitucion" onchange="onFilterInstChange()">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Curso</label>
+          <select class="form-select" id="fCurso" onchange="onFilterCursoChange()">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Estudiante</label>
+          <select class="form-select" id="fEstudiante">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <!-- Fila 2: Tipo + Estado + Botón -->
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Tipo</label>
+          <select class="form-select" id="fTipo">
+            <option value="">Todos</option>
+            <option value="ACADEMICA">Académica</option>
+            <option value="PSICOLOGICA">Psicológica</option>
+            <option value="FAMILIAR">Familiar</option>
+            <option value="SOCIAL">Social</option>
+            <option value="ECONOMICA">Económica</option>
+            <option value="CONVIVENCIA">Convivencia</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Estado</label>
+          <select class="form-select" id="fEstado">
+            <option value="">Todos</option>
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="EN_PROCESO">En proceso</option>
+            <option value="COMPLETADA">Completada</option>
+            <option value="NO_COMPLETADA">No completada</option>
+            <option value="CANCELADA">Cancelada</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex align-items-end">
+          <button class="btn btn-primary w-100" onclick="applyFilters()">
+            <i class="bi bi-search"></i> Filtrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de observaciones -->
+    <div class="table-panel">
+      <div class="panel-header">
+        <h5><i class="bi bi-list-ul text-primary me-2"></i>Registro de Observaciones <span class="badge bg-secondary ms-2" id="countBadge">0</span></h5>
+        <div class="d-flex gap-2">
+          <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Buscar estudiante..." style="width:200px" oninput="applyFilters()">
+        </div>
+      </div>
+      <div id="tableBody">
+        <div class="empty-state">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-3">Cargando observaciones...</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+
+  <!-- ===== MODAL: Nueva / Editar Observación ===== -->
+  <div class="modal fade" id="obsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="obsModalTitle">
+            <i class="bi bi-journal-plus me-2"></i>Nueva Observación
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="obsForm">
+            <input type="hidden" id="obsId">
+
+            <!-- Año Lectivo -->
+            <div class="row g-3 mb-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Año Lectivo <span class="text-danger">*</span></label>
+                <select class="form-select" id="obsAnioLectivo" required>
+                  <option value="">Cargando años lectivos...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Paso 1: Institución -->
+            <div class="row g-3 mb-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Institución <span class="text-danger">*</span></label>
+                <select class="form-select" id="obsInstitucion" onchange="onModalInstChange()" required>
+                  <option value="">Selecciona la institución...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Paso 2: Curso -->
+            <div class="row g-3 mb-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Curso <span class="text-danger">*</span></label>
+                <select class="form-select" id="obsCurso" onchange="onModalCursoChange()" required disabled>
+                  <option value="">Selecciona primero la institución...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Paso 3: Estudiante -->
+            <div class="row g-3 mb-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Estudiante <span class="text-danger">*</span></label>
+                <select class="form-select" id="obsEstudiante" required disabled>
+                  <option value="">Selecciona primero el curso...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Tipo de observación <span class="text-danger">*</span></label>
+                <select class="form-select" id="obsTipo" required>
+                  <option value="">Selecciona...</option>
+                  <option value="ACADEMICA">📚 Académica</option>
+                  <option value="PSICOLOGICA">🧠 Psicológica</option>
+                  <option value="FAMILIAR">👨‍👩‍👧 Familiar</option>
+                  <option value="SOCIAL">🤝 Social</option>
+                  <option value="ECONOMICA">💰 Económica</option>
+                  <option value="CONVIVENCIA">🏫 Convivencia</option>
+                </select>
+              </div>
+              <div class="col-md-6" id="resultadoGroup" style="display:none">
+                <label class="form-label fw-semibold">Estado</label>
+                <select class="form-select" id="obsResultado">
+                  <option value="PENDIENTE">Pendiente</option>
+                  <option value="EN_PROCESO">En proceso</option>
+                  <option value="COMPLETADA">Completada</option>
+                  <option value="NO_COMPLETADA">No completada</option>
+                  <option value="CANCELADA">Cancelada</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Descripción / Observación <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="obsDescripcion" rows="4"
+                placeholder="Describe la situación observada, el comportamiento, el contexto..." required></textarea>
+              <div class="form-text">Sé específico: qué se observó, cuándo, en qué contexto.</div>
+            </div>
+
+            <div class="mb-1">
+              <label class="form-label fw-semibold">Notas adicionales <span class="text-muted fw-normal">(opcional)</span></label>
+              <textarea class="form-control" id="obsNotas" rows="2"
+                placeholder="Compromisos, acuerdos, seguimiento sugerido..."></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="saveObservacion()">
+            <i class="bi bi-save"></i> Guardar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: Detalle de Observación ===== -->
+  <div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-journal-text me-2"></i>Detalle de Observación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="detailBody">
+          <!-- Se llena dinámicamente -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn btn-warning" id="btnEditDetail" onclick="editFromDetail()">
+            <i class="bi bi-pencil"></i> Editar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./js/services/api.service.js"></script>
+  <script src="./js/auth.utils.js"></script>
+
+  <script>
+    // ===================================================================
+    // Estado global
+    // ===================================================================
+    let allObs = [];          // todas las observaciones del servidor
+    let allEstudiantes = [];  // todos los estudiantes
+    let allInstituciones = []; // todas las instituciones
+    let anioLectivoActivo = null;
+    let obsModalInst;
+    let detailModalInst;
+    let currentDetailObs = null;
+
+    // ===================================================================
+    // Utilidades UI
+    // ===================================================================
+    function showNotification(msg, type = 'success') {
+      const c = document.getElementById('alertContainer');
+      c.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show">
+        ${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+      setTimeout(() => { c.innerHTML = ''; }, 4500);
+    }
+
+    function tipoBadge(tipo) {
+      const labels = { ACADEMICA:'Académica', PSICOLOGICA:'Psicológica', FAMILIAR:'Familiar',
+                       SOCIAL:'Social', ECONOMICA:'Económica', CONVIVENCIA:'Convivencia' };
+      return `<span class="tipo-badge tipo-${tipo}">${labels[tipo] || tipo}</span>`;
+    }
+
+    function resultadoBadge(res) {
+      const labels = { PENDIENTE:'Pendiente', EN_PROCESO:'En proceso', COMPLETADA:'Completada',
+                       NO_COMPLETADA:'No completada', CANCELADA:'Cancelada' };
+      return `<span class="res-badge res-${res}">${labels[res] || res}</span>`;
+    }
+
+    function fmtDate(d) {
+      if (!d) return '-';
+      return new Date(d).toLocaleDateString('es-CO', { day:'2-digit', month:'short', year:'numeric' });
+    }
+
+    // ===================================================================
+    // Carga inicial de datos
+    // ===================================================================
+    async function loadInstituciones() {
+      try {
+        allInstituciones = await apiService.obtenerInstituciones();
+
+        // Filtro principal
+        const fInst = document.getElementById('fInstitucion');
+        allInstituciones.forEach(i => {
+          fInst.innerHTML += `<option value="${i.id}">${i.nombre}</option>`;
+        });
+
+        // Modal: selector de institución
+        const mInst = document.getElementById('obsInstitucion');
+        allInstituciones.forEach(i => {
+          mInst.innerHTML += `<option value="${i.id}">${i.nombre}</option>`;
+        });
+      } catch(e) { console.error('Error instituciones:', e); }
+    }
+
+    async function loadEstudiantes() {
+      try {
+        allEstudiantes = await apiService.obtenerEstudiantes();
+        // Poblar estudiantes y cursos únicos en filtros principales
+        rebuildFilterDropdowns();
+      } catch(e) { console.error('Error estudiantes:', e); }
+    }
+
+    /** Reconstruye los selects de Curso y Estudiante según la institución e institución/curso seleccionados */
+    function rebuildFilterDropdowns(instId = '', cursoId = '') {
+      // --- Cursos únicos según institución seleccionada ---
+      const fCurso = document.getElementById('fCurso');
+      const prevCurso = cursoId || fCurso.value;
+      fCurso.innerHTML = '<option value="">Todos</option>';
+
+      const porInst = instId
+        ? allEstudiantes.filter(e => e.institucionId === instId)
+        : allEstudiantes;
+
+      // Cursos únicos → ordenados de mayor a menor grado, luego letra descendente
+      const cursosMap = new Map();
+      porInst.forEach(e => {
+        if (e.curso && !cursosMap.has(e.cursoId)) {
+          cursosMap.set(e.cursoId, e.curso);
+        }
+      });
+      [...cursosMap.entries()]
+        .sort(([, a], [, b]) => {
+          const ga = a.grado?.numero ?? 0;
+          const gb = b.grado?.numero ?? 0;
+          if (gb !== ga) return gb - ga;          // grado desc
+          return b.nombre.localeCompare(a.nombre); // letra desc (B antes que A)
+        })
+        .forEach(([id, curso]) => {
+          const grado = curso.grado ? ` (${curso.grado.numero}°)` : '';
+          fCurso.innerHTML += `<option value="${id}">${curso.nombre}${grado}</option>`;
+        });
+      // Restaurar selección anterior si sigue siendo válida
+      if (prevCurso && fCurso.querySelector(`option[value="${prevCurso}"]`)) {
+        fCurso.value = prevCurso;
+      }
+
+      // --- Estudiantes según institución + curso seleccionados ---
+      const cursoFinal = fCurso.value;
+      const fEst = document.getElementById('fEstudiante');
+      const prevEst = fEst.value;
+      fEst.innerHTML = '<option value="">Todos</option>';
+
+      let filtrados = porInst;
+      if (cursoFinal) filtrados = filtrados.filter(e => e.cursoId === cursoFinal);
+
+      // Estudiantes ordenados de Z → A por apellido, luego nombre
+      [...filtrados]
+        .sort((a, b) => {
+          const ap = b.apellido.localeCompare(a.apellido);
+          return ap !== 0 ? ap : b.nombre.localeCompare(a.nombre);
+        })
+        .forEach(e => {
+          fEst.innerHTML += `<option value="${e.id}">${e.apellido} ${e.nombre}</option>`;
+        });
+      if (prevEst && fEst.querySelector(`option[value="${prevEst}"]`)) {
+        fEst.value = prevEst;
+      }
+    }
+
+    /** Cuando cambia el filtro de institución: reconstruye curso + estudiante y filtra tabla */
+    function onFilterInstChange() {
+      document.getElementById('fCurso').value = '';
+      document.getElementById('fEstudiante').value = '';
+      rebuildFilterDropdowns(document.getElementById('fInstitucion').value);
+      applyFilters();
+    }
+
+    /** Cuando cambia el filtro de curso: reconstruye estudiante y filtra tabla */
+    function onFilterCursoChange() {
+      document.getElementById('fEstudiante').value = '';
+      rebuildFilterDropdowns(document.getElementById('fInstitucion').value, document.getElementById('fCurso').value);
+      applyFilters();
+    }
+
+    async function loadAnioLectivo() {
+      try {
+        const anos = await apiService.obtenerAnosLectivos();
+        anioLectivoActivo = anos.find(a => a.activo) || anos[0] || null;
+        const sel = document.getElementById('obsAnioLectivo');
+        if (sel) {
+          sel.innerHTML = '<option value="">Selecciona el año lectivo...</option>';
+          anos.forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a.id;
+            opt.textContent = `${a.ano}${a.activo ? ' (activo)' : ''}`;
+            if (a.activo) opt.selected = true;
+            sel.appendChild(opt);
+          });
+        }
+      } catch(e) { console.error('Error año lectivo:', e); }
+    }
+
+    async function loadObservaciones() {
+      try {
+        document.getElementById('tableBody').innerHTML = `
+          <div class="empty-state">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-3">Cargando...</p>
+          </div>`;
+        allObs = await apiService.obtenerTodasIntervenciones();
+        updateStats(allObs);
+        applyFilters();
+      } catch(e) {
+        document.getElementById('tableBody').innerHTML =
+          `<div class="alert alert-danger m-3">Error al cargar: ${e.message}</div>`;
+      }
+    }
+
+    // ===================================================================
+    // Stats
+    // ===================================================================
+    function updateStats(list) {
+      document.getElementById('stTotal').textContent       = list.length;
+      document.getElementById('stPendiente').textContent   = list.filter(o => o.resultado === 'PENDIENTE').length;
+      document.getElementById('stEnProceso').textContent   = list.filter(o => o.resultado === 'EN_PROCESO').length;
+      document.getElementById('stCompletada').textContent  = list.filter(o => o.resultado === 'COMPLETADA').length;
+      document.getElementById('stNoCompletada').textContent= list.filter(o => o.resultado === 'NO_COMPLETADA').length;
+    }
+
+    // ===================================================================
+    // Filtros y render de tabla
+    // ===================================================================
+    function applyFilters() {
+      const instVal  = document.getElementById('fInstitucion').value;
+      const cursoVal = document.getElementById('fCurso').value;
+      const estVal   = document.getElementById('fEstudiante').value;
+      const tipoVal  = document.getElementById('fTipo').value;
+      const estadoVal= document.getElementById('fEstado').value;
+      const search   = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      const filtered = allObs.filter(o => {
+        const nombre  = `${o.estudiante?.nombre || ''} ${o.estudiante?.apellido || ''}`.toLowerCase();
+        const instId  = o.estudiante?.institucionId || '';
+        const cursoId = o.estudiante?.cursoId || '';
+        const matchInst   = !instVal   || instId === instVal;
+        const matchCurso  = !cursoVal  || cursoId === cursoVal;
+        const matchEst    = !estVal    || o.estudianteId === estVal;
+        const matchTipo   = !tipoVal   || o.tipo === tipoVal;
+        const matchEstado = !estadoVal || o.resultado === estadoVal;
+        const matchSearch = !search    || nombre.includes(search) || o.descripcion.toLowerCase().includes(search);
+        return matchInst && matchCurso && matchEst && matchTipo && matchEstado && matchSearch;
+      });
+
+      document.getElementById('countBadge').textContent = filtered.length;
+      renderTable(filtered);
+    }
+
+    function renderTable(list) {
+      const body = document.getElementById('tableBody');
+      if (!list.length) {
+        body.innerHTML = `<div class="empty-state">
+          <i class="bi bi-journal-x text-muted"></i>
+          <p class="mt-2">No se encontraron observaciones con esos filtros</p>
+        </div>`;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead>
+              <tr>
+                <th>Estudiante</th>
+                <th>Institución</th>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th>Estado</th>
+                <th>Registrado por</th>
+                <th>Fecha</th>
+                <th style="width:110px">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(o => {
+                const nombre = `${o.estudiante?.nombre || ''} ${o.estudiante?.apellido || ''}`;
+                const inst   = getInstNombre(o.estudiante?.institucionId);
+                const curso  = o.estudiante?.curso?.nombre || '';
+                const desc   = o.descripcion.length > 60 ? o.descripcion.substring(0,60) + '…' : o.descripcion;
+                const autor  = o.usuario ? `${o.usuario.nombre} ${o.usuario.apellido || ''}` : '-';
+                return `<tr>
+                  <td>
+                    <div class="fw-semibold">${nombre}</div>
+                    ${curso ? `<small class="text-muted">${curso}</small>` : ''}
+                  </td>
+                  <td><small>${inst}</small></td>
+                  <td>${tipoBadge(o.tipo)}</td>
+                  <td><span title="${o.descripcion}">${desc}</span></td>
+                  <td>${resultadoBadge(o.resultado || 'PENDIENTE')}</td>
+                  <td><small class="text-muted">${autor}</small></td>
+                  <td><small class="text-muted">${fmtDate(o.fechaCreacion)}</small></td>
+                  <td>
+                    <div class="d-flex gap-1">
+                      <button class="btn btn-sm btn-outline-primary" title="Ver detalle" onclick="viewDetail('${o.id}')">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <button class="btn btn-sm btn-outline-warning" title="Editar" onclick="openEditModal('${o.id}')">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      ${o.resultado === 'PENDIENTE' || o.resultado === 'EN_PROCESO' ? `
+                      <button class="btn btn-sm btn-outline-success" title="Marcar completada" onclick="completarObs('${o.id}')">
+                        <i class="bi bi-check-lg"></i>
+                      </button>` : ''}
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function getInstNombre(instId) {
+      const inst = allInstituciones.find(i => i.id === instId);
+      return inst ? inst.nombre : '-';
+    }
+
+    // ===================================================================
+    // Modal nueva observación
+    // ===================================================================
+    function openNewModal() {
+      document.getElementById('obsForm').reset();
+      document.getElementById('obsId').value = '';
+      document.getElementById('obsModalTitle').innerHTML = '<i class="bi bi-journal-plus me-2"></i>Nueva Observación';
+      document.getElementById('resultadoGroup').style.display = 'none';
+      // Reset cascada
+      resetModalCurso();
+      resetModalEstudiante();
+      obsModalInst = new bootstrap.Modal(document.getElementById('obsModal'));
+      obsModalInst.show();
+    }
+
+    /** Cuando cambia la institución en el modal → repuebla cursos, resetea estudiante */
+    function onModalInstChange() {
+      const instId = document.getElementById('obsInstitucion').value;
+      const cursoPick = document.getElementById('obsCurso');
+      cursoPick.innerHTML = '<option value="">Selecciona el curso...</option>';
+
+      if (!instId) {
+        resetModalCurso();
+        resetModalEstudiante();
+        return;
+      }
+
+      // Cursos únicos → mayor a menor grado, letra descendente
+      const cursosMap = new Map();
+      allEstudiantes
+        .filter(e => e.institucionId === instId)
+        .forEach(e => { if (e.curso && !cursosMap.has(e.cursoId)) cursosMap.set(e.cursoId, e.curso); });
+      [...cursosMap.entries()]
+        .sort(([, a], [, b]) => {
+          const ga = a.grado?.numero ?? 0;
+          const gb = b.grado?.numero ?? 0;
+          if (gb !== ga) return gb - ga;
+          return b.nombre.localeCompare(a.nombre);
+        })
+        .forEach(([id, curso]) => {
+          const grado = curso.grado ? ` (${curso.grado.numero}°)` : '';
+          cursoPick.innerHTML += `<option value="${id}">${curso.nombre}${grado}</option>`;
+        });
+
+      cursoPick.disabled = false;
+      resetModalEstudiante();
+    }
+
+    /** Cuando cambia el curso en el modal → repuebla estudiantes */
+    function onModalCursoChange() {
+      const instId  = document.getElementById('obsInstitucion').value;
+      const cursoId = document.getElementById('obsCurso').value;
+      const estPick = document.getElementById('obsEstudiante');
+      estPick.innerHTML = '<option value="">Selecciona el estudiante...</option>';
+
+      if (!cursoId) {
+        resetModalEstudiante();
+        return;
+      }
+
+      // Estudiantes ordenados Z → A por apellido, luego nombre
+      [...allEstudiantes]
+        .filter(e => e.institucionId === instId && e.cursoId === cursoId)
+        .sort((a, b) => {
+          const ap = b.apellido.localeCompare(a.apellido);
+          return ap !== 0 ? ap : b.nombre.localeCompare(a.nombre);
+        })
+        .forEach(e => {
+          estPick.innerHTML += `<option value="${e.id}">${e.apellido} ${e.nombre}</option>`;
+        });
+
+      estPick.disabled = false;
+    }
+
+    function resetModalCurso() {
+      const el = document.getElementById('obsCurso');
+      el.innerHTML = '<option value="">Selecciona primero la institución...</option>';
+      el.disabled = true;
+    }
+
+    function resetModalEstudiante() {
+      const el = document.getElementById('obsEstudiante');
+      el.innerHTML = '<option value="">Selecciona primero el curso...</option>';
+      el.disabled = true;
+    }
+
+    /** @deprecated Mantenida por compatibilidad con openEditModal */
+    function filterEstudiantesByInst() { onModalInstChange(); }
+
+    async function saveObservacion() {
+      const id             = document.getElementById('obsId').value;
+      const estudianteId   = document.getElementById('obsEstudiante').value;
+      const tipo           = document.getElementById('obsTipo').value;
+      const descripcion    = document.getElementById('obsDescripcion').value.trim();
+      const notas          = document.getElementById('obsNotas').value.trim();
+      const resultado      = document.getElementById('obsResultado').value;
+      const anioLectivoId  = document.getElementById('obsAnioLectivo').value;
+
+      if (!estudianteId || !tipo || !descripcion) {
+        showNotification('Completa los campos obligatorios: estudiante, tipo y descripción.', 'warning');
+        return;
+      }
+
+      try {
+        if (id) {
+          // Editar
+          await apiService.actualizarIntervencion(id, {
+            tipo, descripcion,
+            observaciones: notas || undefined,
+            resultado,
+          });
+          showNotification('Observación actualizada correctamente.', 'success');
+        } else {
+          // Crear
+          if (!anioLectivoId) {
+            showNotification('Selecciona un año lectivo.', 'warning');
+            return;
+          }
+          await apiService.crearIntervencion({
+            estudianteId, tipo, descripcion,
+            observaciones: notas || undefined,
+            anioLectivoId,
+          });
+          showNotification('Observación registrada correctamente.', 'success');
+        }
+
+        obsModalInst.hide();
+        await loadObservaciones();
+      } catch(e) {
+        showNotification('Error: ' + e.message, 'danger');
+      }
+    }
+
+    // ===================================================================
+    // Modal editar
+    // ===================================================================
+    function openEditModal(id) {
+      const obs = allObs.find(o => o.id === id);
+      if (!obs) return;
+
+      document.getElementById('obsId').value          = obs.id;
+      document.getElementById('obsModalTitle').innerHTML = '<i class="bi bi-pencil me-2"></i>Editar Observación';
+      document.getElementById('resultadoGroup').style.display = 'flex';
+
+      // 1º Institución
+      const instId  = obs.estudiante?.institucionId || '';
+      const cursoId = obs.estudiante?.cursoId || '';
+      document.getElementById('obsInstitucion').value = instId;
+
+      // 2º poblar cursos y seleccionar
+      onModalInstChange();
+      if (cursoId) {
+        document.getElementById('obsCurso').value = cursoId;
+        // 3º poblar estudiantes y seleccionar
+        onModalCursoChange();
+        document.getElementById('obsEstudiante').value = obs.estudianteId;
+      }
+
+      document.getElementById('obsTipo').value        = obs.tipo;
+      document.getElementById('obsResultado').value   = obs.resultado || 'PENDIENTE';
+      document.getElementById('obsDescripcion').value = obs.descripcion;
+      document.getElementById('obsNotas').value       = obs.observaciones || '';
+
+      obsModalInst = new bootstrap.Modal(document.getElementById('obsModal'));
+      obsModalInst.show();
+    }
+
+    // ===================================================================
+    // Completar observación
+    // ===================================================================
+    async function completarObs(id) {
+      if (!confirm('¿Marcar esta observación como completada?')) return;
+      try {
+        await apiService.actualizarIntervencion(id, { resultado: 'COMPLETADA' });
+        showNotification('Observación marcada como completada.', 'success');
+        await loadObservaciones();
+      } catch(e) {
+        showNotification('Error: ' + e.message, 'danger');
+      }
+    }
+
+    // ===================================================================
+    // Modal detalle
+    // ===================================================================
+    function viewDetail(id) {
+      const obs = allObs.find(o => o.id === id);
+      if (!obs) return;
+      currentDetailObs = obs;
+
+      const nombre  = `${obs.estudiante?.nombre || ''} ${obs.estudiante?.apellido || ''}`;
+      const inst    = getInstNombre(obs.estudiante?.institucionId);
+      const curso   = obs.estudiante?.curso?.nombre || '-';
+      const autor   = obs.usuario ? `${obs.usuario.nombre} ${obs.usuario.apellido || ''} (${obs.usuario.rol || ''})` : '-';
+
+      document.getElementById('detailBody').innerHTML = `
+        <div class="student-badge mb-4">
+          <div class="student-avatar">${nombre.charAt(0)}</div>
+          <div>
+            <div class="fw-bold">${nombre}</div>
+            <small class="text-muted">${inst} &middot; ${curso}</small>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <div class="text-muted small fw-semibold mb-1">TIPO</div>
+            ${tipoBadge(obs.tipo)}
+          </div>
+          <div class="col-6">
+            <div class="text-muted small fw-semibold mb-1">ESTADO</div>
+            ${resultadoBadge(obs.resultado || 'PENDIENTE')}
+          </div>
+          <div class="col-6">
+            <div class="text-muted small fw-semibold mb-1">REGISTRADO POR</div>
+            <span class="fw-semibold">${autor}</span>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small fw-semibold mb-1">FECHA</div>
+            <span class="fw-semibold">${fmtDate(obs.fechaCreacion)}</span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="text-muted small fw-semibold mb-1">DESCRIPCIÓN / OBSERVACIÓN</div>
+          <div class="bg-light rounded p-3" style="white-space:pre-wrap">${obs.descripcion}</div>
+        </div>
+
+        ${obs.observaciones ? `
+        <div class="mb-1">
+          <div class="text-muted small fw-semibold mb-1">NOTAS ADICIONALES</div>
+          <div class="bg-light rounded p-3" style="white-space:pre-wrap">${obs.observaciones}</div>
+        </div>` : ''}
+      `;
+
+      detailModalInst = new bootstrap.Modal(document.getElementById('detailModal'));
+      detailModalInst.show();
+    }
+
+    function editFromDetail() {
+      detailModalInst.hide();
+      if (currentDetailObs) {
+        setTimeout(() => openEditModal(currentDetailObs.id), 350);
+      }
+    }
+
+    // ===================================================================
+    // Auth
+    // ===================================================================
+    function handleLogout() { apiService.logout(); }
+
+    function checkAuth() {
+      if (!localStorage.getItem('token')) window.location.href = './signin.html';
+    }
+
+    // ===================================================================
+    // Init
+    // ===================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      checkAuth();
+      await Promise.all([
+        loadInstituciones(),
+        loadEstudiantes(),
+        loadAnioLectivo(),
+      ]);
+      await loadObservaciones();
+
+      // Listeners filtros (fInstitucion y fCurso tienen onchange inline que encadenan)
+      ['fEstudiante','fTipo','fEstado'].forEach(id => {
+        document.getElementById(id).addEventListener('change', applyFilters);
+      });
+    });
+  </script>
+</body>
+</html>

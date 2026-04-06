@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Usuarios - AppMicole</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon_io/favicon-32x32.png">
+
+  <style>
+    body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .navbar { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .page-header { margin-bottom: 30px; }
+    .page-header h1 { font-size: 2rem; font-weight: 700; color: #333; }
+    .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #007bff; font-weight: 600; margin-bottom: 15px; }
+    .btn-back:hover { color: #0056b3; }
+    .controls-section { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 25px; }
+    .controls-group { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; }
+    .form-group { flex: 1; min-width: 150px; }
+    .form-label { font-weight: 600; margin-bottom: 8px; color: #333; }
+    .form-control, .form-select { border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; }
+    .form-control:focus, .form-select:focus { border-color: #007bff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25); }
+    .users-table { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; }
+    .table { margin: 0; }
+    .table thead { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: white; }
+    .table tbody tr { border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+    .table tbody tr:hover { background: #f8f9fa; }
+    .user-avatar { width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(135deg, #007bff, #0056b3); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem; }
+    .user-info { display: flex; gap: 12px; align-items: center; }
+    .user-name { font-weight: 600; color: #333; }
+    .user-email { color: #666; font-size: 0.9rem; }
+    .badge-rol { padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .badge-admin { background: #d4edda; color: #155724; }
+    .badge-docente { background: #cce5ff; color: #004085; }
+    .badge-psico { background: #e2d5f1; color: #4a235a; }
+    .action-buttons { display: flex; gap: 8px; }
+    .btn-action { padding: 6px 10px; font-size: 0.85rem; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+    .btn-primary-sm { background: #007bff; color: white; }
+    .btn-primary-sm:hover { background: #0056b3; }
+    .btn-danger-sm { background: #dc3545; color: white; }
+    .btn-danger-sm:hover { background: #c82333; }
+    .loading-spinner { display: flex; justify-content: center; align-items: center; min-height: 300px; }
+    .empty-state { text-align: center; padding: 40px 20px; color: #666; }
+    .empty-state-icon { font-size: 3rem; color: #ddd; margin-bottom: 15px; }
+    .modal-header { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: white; }
+    .stats-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px; }
+    .stat-mini { background: white; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .stat-mini-number { font-size: 1.5rem; font-weight: 700; color: #007bff; }
+    .stat-mini-label { color: #666; font-size: 0.85rem; margin-top: 5px; }
+    @media (max-width: 768px) {
+      .controls-group { flex-direction: column; }
+      .form-group { min-width: 100%; }
+      .table { font-size: 0.9rem; }
+      .action-buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-light">
+    <div class="container-lg">
+      <a class="navbar-brand" href="./home.html"><i class="bi bi-graph-up-arrow"></i> AppMicole</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="./home.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="./estudiantes.html">Estudiantes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./instituciones.html">Instituciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./alertas.html">Alertas</a></li>
+          <li class="nav-item"><a class="nav-link" href="./intervenciones.html">Intervenciones</a></li>
+          <li class="nav-item"><a class="nav-link active" href="./usuarios.html">Usuarios</a></li>
+          <li class="nav-item"><a class="nav-link" href="./riesgo.html">Riesgo</a></li>
+          <li class="nav-item"><a class="nav-link" href="./reportes.html">Reportes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./asistencias.html">Asistencias</a></li>
+          <li class="nav-item">
+            <button class="btn btn-outline-danger btn-sm" onclick="handleLogout()"><i class="bi bi-box-arrow-right"></i> Salir</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container-lg">
+    <div class="page-header">
+      <a href="./home.html" class="btn-back"><i class="bi bi-chevron-left"></i> Volver</a>
+      <h1><i class="bi bi-person-gear"></i> Gestión de Usuarios</h1>
+      <p class="text-muted">Administra los usuarios del sistema y sus roles</p>
+    </div>
+
+    <div id="alertContainer"></div>
+
+    <!-- Stats -->
+    <div class="stats-mini">
+      <div class="stat-mini">
+        <div class="stat-mini-number" id="totalUsers">0</div>
+        <div class="stat-mini-label">Total Usuarios</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-number" id="totalAdmins">0</div>
+        <div class="stat-mini-label">Administradores</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-number" id="totalDocentes">0</div>
+        <div class="stat-mini-label">Docentes</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-number" id="totalPsico">0</div>
+        <div class="stat-mini-label">Psicoorientadores</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-section">
+      <div class="controls-group">
+        <div class="form-group">
+          <label class="form-label">Buscar:</label>
+          <input type="text" class="form-control" id="searchInput" placeholder="Nombre, email..." oninput="applyFilters()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rol:</label>
+          <select class="form-select" id="rolFilter" onchange="applyFilters()">
+            <option value="">Todos</option>
+            <option value="ADMINISTRADOR">Administrador</option>
+            <option value="DOCENTE">Docente</option>
+            <option value="PSICOORIENTADOR">Psicoorientador</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado:</label>
+          <select class="form-select" id="statusFilter" onchange="applyFilters()">
+            <option value="">Todos</option>
+            <option value="true">Activo</option>
+            <option value="false">Inactivo</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex: 0;">
+          <label class="form-label">&nbsp;</label>
+          <button class="btn btn-primary" onclick="openCreateModal()">
+            <i class="bi bi-plus-circle"></i> Nuevo Usuario
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="users-table">
+      <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+      </div>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <div class="empty-state-icon"><i class="bi bi-person-x"></i></div>
+        <h3>No se encontraron usuarios</h3>
+        <p>Crea el primer usuario usando el botón "Nuevo Usuario"</p>
+      </div>
+      <table class="table" id="usersTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Creado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal Crear/Editar Usuario -->
+  <div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">Nuevo Usuario</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="userForm">
+            <input type="hidden" id="userId">
+            <div class="mb-3">
+              <label class="form-label">Nombre *</label>
+              <input type="text" class="form-control" id="nombre" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Apellido *</label>
+              <input type="text" class="form-control" id="apellido" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email *</label>
+              <input type="email" class="form-control" id="email" required>
+            </div>
+            <div class="mb-3" id="passwordGroup">
+              <label class="form-label">Contraseña * <small class="text-muted">(mín. 6 caracteres)</small></label>
+              <input type="password" class="form-control" id="password" minlength="6">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Rol *</label>
+              <select class="form-select" id="rol" required>
+                <option value="">Seleccionar rol...</option>
+                <option value="ADMINISTRADOR">Administrador</option>
+                <option value="DOCENTE">Docente</option>
+                <option value="PSICOORIENTADOR">Psicoorientador</option>
+              </select>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="saveUser()">
+            <i class="bi bi-check-circle"></i> Guardar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./js/services/api.service.js"></script>
+  <script src="./js/auth.utils.js"></script>
+  <script>
+    let allUsers = [];
+    let filteredUsers = [];
+    let editingId = null;
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!apiService.isAuthenticated()) {
+        window.location.href = './signin.html';
+        return;
+      }
+      loadUsers();
+    });
+
+    // ==================== LOAD ====================
+    async function loadUsers() {
+      try {
+        document.getElementById('loadingSpinner').style.display = 'flex';
+        document.getElementById('usersTable').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'none';
+
+        const data = await apiService.obtenerUsuarios();
+        allUsers = Array.isArray(data) ? data : [];
+        updateStats();
+        applyFilters();
+      } catch (error) {
+        showNotification('Error al cargar usuarios: ' + error.message, 'danger');
+      } finally {
+        document.getElementById('loadingSpinner').style.display = 'none';
+      }
+    }
+
+    // ==================== STATS ====================
+    function updateStats() {
+      document.getElementById('totalUsers').textContent = allUsers.length;
+      document.getElementById('totalAdmins').textContent = allUsers.filter(u => u.rol === 'ADMINISTRADOR').length;
+      document.getElementById('totalDocentes').textContent = allUsers.filter(u => u.rol === 'DOCENTE').length;
+      document.getElementById('totalPsico').textContent = allUsers.filter(u => u.rol === 'PSICOORIENTADOR').length;
+    }
+
+    // ==================== FILTERS ====================
+    function applyFilters() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const rolFilter = document.getElementById('rolFilter').value;
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      filteredUsers = allUsers.filter(u => {
+        const matchSearch = !search ||
+          (u.nombre + ' ' + u.apellido).toLowerCase().includes(search) ||
+          u.email.toLowerCase().includes(search);
+        const matchRol = !rolFilter || u.rol === rolFilter;
+        const matchStatus = statusFilter === '' || String(u.activo) === statusFilter;
+        return matchSearch && matchRol && matchStatus;
+      });
+
+      renderTable();
+    }
+
+    // ==================== RENDER ====================
+    function renderTable() {
+      const tbody = document.getElementById('usersTableBody');
+      const table = document.getElementById('usersTable');
+      const empty = document.getElementById('emptyState');
+
+      if (filteredUsers.length === 0) {
+        table.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+      }
+
+      table.style.display = 'table';
+      empty.style.display = 'none';
+
+      tbody.innerHTML = filteredUsers.map(u => {
+        const initials = (u.nombre?.charAt(0) || '') + (u.apellido?.charAt(0) || '');
+        const rolBadge = getRolBadge(u.rol);
+        const statusBadge = u.activo !== false
+          ? '<span class="badge bg-success">Activo</span>'
+          : '<span class="badge bg-secondary">Inactivo</span>';
+        const fecha = u.fechaCreacion ? new Date(u.fechaCreacion).toLocaleDateString('es-CO') : '—';
+
+        return `<tr>
+          <td>
+            <div class="user-info">
+              <div class="user-avatar">${initials}</div>
+              <div>
+                <div class="user-name">${u.nombre || ''} ${u.apellido || ''}</div>
+                <div class="user-email">${u.email || ''}</div>
+              </div>
+            </div>
+          </td>
+          <td>${rolBadge}</td>
+          <td>${statusBadge}</td>
+          <td>${fecha}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-action btn-primary-sm" onclick="openEditModal('${u.id}')" title="Editar">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn-action btn-danger-sm" onclick="deleteUser('${u.id}', '${u.nombre} ${u.apellido}')" title="Eliminar">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function getRolBadge(rol) {
+      const map = {
+        'ADMINISTRADOR': '<span class="badge-rol badge-admin">Administrador</span>',
+        'DOCENTE': '<span class="badge-rol badge-docente">Docente</span>',
+        'PSICOORIENTADOR': '<span class="badge-rol badge-psico">Psicoorientador</span>',
+      };
+      return map[rol] || `<span class="badge bg-secondary">${rol}</span>`;
+    }
+
+    // ==================== CREATE / EDIT ====================
+    function openCreateModal() {
+      editingId = null;
+      document.getElementById('modalTitle').textContent = 'Nuevo Usuario';
+      document.getElementById('userForm').reset();
+      document.getElementById('userId').value = '';
+      document.getElementById('password').required = true;
+      document.getElementById('passwordGroup').querySelector('label').innerHTML = 'Contraseña * <small class="text-muted">(mín. 6 caracteres)</small>';
+      new bootstrap.Modal(document.getElementById('userModal')).show();
+    }
+
+    function openEditModal(id) {
+      const user = allUsers.find(u => u.id === id);
+      if (!user) return;
+
+      editingId = id;
+      document.getElementById('modalTitle').textContent = 'Editar Usuario';
+      document.getElementById('userId').value = id;
+      document.getElementById('nombre').value = user.nombre || '';
+      document.getElementById('apellido').value = user.apellido || '';
+      document.getElementById('email').value = user.email || '';
+      document.getElementById('password').value = '';
+      document.getElementById('password').required = false;
+      document.getElementById('passwordGroup').querySelector('label').innerHTML = 'Contraseña <small class="text-muted">(dejar vacío para no cambiar)</small>';
+      document.getElementById('rol').value = user.rol || '';
+      new bootstrap.Modal(document.getElementById('userModal')).show();
+    }
+
+    async function saveUser() {
+      const nombre = document.getElementById('nombre').value.trim();
+      const apellido = document.getElementById('apellido').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const rol = document.getElementById('rol').value;
+
+      if (!nombre || !apellido || !email || !rol) {
+        showNotification('Todos los campos obligatorios deben completarse', 'warning');
+        return;
+      }
+
+      if (!editingId && password.length < 6) {
+        showNotification('La contraseña debe tener al menos 6 caracteres', 'warning');
+        return;
+      }
+
+      try {
+        if (editingId) {
+          const data = { nombre, apellido, email, rol };
+          if (password.length >= 6) data.password = password;
+          await apiService.actualizarUsuario(editingId, data);
+          showNotification('Usuario actualizado correctamente', 'success');
+        } else {
+          await apiService.crearUsuario({ nombre, apellido, email, password, rol });
+          showNotification('Usuario creado correctamente', 'success');
+        }
+
+        bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+        await loadUsers();
+      } catch (error) {
+        showNotification('Error al guardar: ' + error.message, 'danger');
+      }
+    }
+
+    // ==================== DELETE ====================
+    async function deleteUser(id, name) {
+      if (!confirm(`¿Estás seguro de eliminar al usuario "${name}"?`)) return;
+
+      try {
+        await apiService.eliminarUsuario(id);
+        showNotification('Usuario eliminado correctamente', 'success');
+        await loadUsers();
+      } catch (error) {
+        showNotification('Error al eliminar: ' + error.message, 'danger');
+      }
+    }
+
+    // ==================== UTILS ====================
+    function showNotification(message, type = 'info') {
+      const container = document.getElementById('alertContainer');
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type} alert-dismissible fade show`;
+      alert.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      container.appendChild(alert);
+      setTimeout(() => alert.remove(), 5000);
+    }
+
+    function handleLogout() {
+      apiService.logout();
+    }
+  </script>
+</body>
+
+</html>

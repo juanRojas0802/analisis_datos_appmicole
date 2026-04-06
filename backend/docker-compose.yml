@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Base de datos PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: inapp-postgres
+    environment:
+      POSTGRES_USER: inapp_user
+      POSTGRES_PASSWORD: inapp_password
+      POSTGRES_DB: inapp_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - inapp-network
+
+  # Backend NestJS
+  backend:
+    build: .
+    container_name: inapp-backend
+    environment:
+      DATABASE_URL: postgresql://inapp_user:inapp_password@postgres:5432/inapp_db
+      JWT_SECRET: tu_clave_super_secreta_desarrollo
+      JWT_EXPIRATION: 7d
+      PORT: 3000
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - inapp-network
+
+volumes:
+  postgres_data:
+
+networks:
+  inapp-network:
+    driver: bridge

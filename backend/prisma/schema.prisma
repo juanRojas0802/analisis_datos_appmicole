@@ -1,0 +1,416 @@
+// Archivo: prisma/schema.prisma
+// Descripción: Esquema de base de datos para el sistema de prevención de deserción escolar
+// Stack: PostgreSQL con Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ========================================
+// ENUMERACIONES
+// ========================================
+
+/// Define los roles disponibles en el sistema
+enum Rol {
+  ADMINISTRADOR // Coordinador de convivencia
+  DOCENTE
+  PSICOORIENTADOR
+}
+
+/// Define el tipo de institución educativa
+enum TipoInstitucion {
+  PUBLICA
+  PRIVADA
+}
+
+/// Define el sexo de una persona
+enum Sexo {
+  MASCULINO
+  FEMENINO
+  OTRO
+}
+
+/// Define los niveles de riesgo de deserción
+enum NivelRiesgoEnum {
+  BAJO
+  MEDIO
+  ALTO
+  CRITICO
+}
+
+/// Define los tipos de intervención
+enum TipoIntervencion {
+  ACADEMICA
+  FAMILIAR
+  PSICOLOGICA
+  ECONOMICA
+  SOCIAL
+  CONVIVENCIA
+}
+
+/// Define los resultados de una intervención
+enum ResultadoIntervencion {
+  PENDIENTE
+  EN_PROCESO
+  COMPLETADA
+  NO_COMPLETADA
+  CANCELADA
+}
+
+// ========================================
+// ENTIDADES PRINCIPALES
+// ========================================
+
+/// Representa una institución educativa (colegio o escuela)
+model Institucion {
+  id                 String   @id @default(cuid())
+  nombre             String   @unique
+  codigoDane         String?  @unique
+  tipo               TipoInstitucion
+  direccion          String?
+  telefono           String?
+  activa             Boolean  @default(true)
+  fechaCreacion      DateTime @default(now())
+  fechaActualizacion DateTime @updatedAt
+
+  // Relaciones
+  usuarios       Usuario[]
+  estudiantes    Estudiante[]
+  grados         Grado[]
+  cursos         Curso[]
+  aniosLectivos  AnioLectivo[]
+  componentes    ComponenteRiesgo[]
+  variables      VariableRiesgo[]
+
+  @@map("instituciones")
+}
+
+/// Representa un rol en el sistema
+model RolModel {
+  id          String        @id @default(cuid())
+  nombre      Rol           @unique
+  descripcion String?
+  permisos    String[]      @default(["read"]) // Array de permisos
+
+  // Relaciones
+  usuarios User[]
+
+  @@map("roles")
+}
+
+// IMPORTANTE: Se usa RolModel porque Rol es un enum
+// La relación usuario-rol se maneja través del campo rolId
+
+/// Representa un usuario del sistema
+model Usuario {
+  id                   String   @id @default(cuid())
+  nombre               String
+  apellido             String
+  email                String   @unique
+  password             String
+  activo               Boolean  @default(true)
+  fechaCreacion        DateTime @default(now())
+  fechaActualizacion   DateTime @updatedAt
+  ultimoAcceso         DateTime?
+
+  // Relaciones
+  rol                  Rol
+  institucionId        String
+  institucion          Institucion @relation(fields: [institucionId], references: [id], onDelete: Cascade)
+
+  // Relaciones como registrador
+  valoresVariables ValorVariableEstudiante[] @relation("registradoPor")
+  intervenciones   Intervencion[] @relation("usuarioIntervencion")
+  asistencias      Asistencia[]    @relation("registradoAsistencia")
+
+  @@map("usuarios")
+  @@index([institucionId])
+  @@index([email])
+}
+
+/// Representa un acudiente (padre, madre o responsable)
+model Acudiente {
+  id             String   @id @default(cuid())
+  nombre         String
+  apellido       String?
+  telefono       String?
+  email          String?
+  parentesco     String? // Ej: Padre, Madre, Abuelo, Tío
+  direccion      String?
+  activo         Boolean  @default(true)
+  fechaCreacion  DateTime @default(now())
+  fechaActualizacion DateTime @updatedAt
+
+  // Relaciones
+  estudianteId   String
+  estudiante     Estudiante @relation(fields: [estudianteId], references: [id], onDelete: Cascade)
+
+  @@map("acudientes")
+  @@index([estudianteId])
+}
+
+/// Representa un grado: 1°, 2°, ... 11°
+model Grado {
+  id             String   @id @default(cuid())
+  numero         Int      // 1 a 11
+  nombreGrado    String   // "Primero", "Segundo", etc.
+  institucionId  String
+  institucion    Institucion @relation(fields: [institucionId], references: [id], onDelete: Cascade)
+
+  // Relaciones
+  cursos         Curso[]
+
+  @@map("grados")
+  @@unique([numero, institucionId])
+  @@index([institucionId])
+}
+
+/// Representa un curso: 6A, 6B, 7A, etc.
+model Curso {
+  id            String   @id @default(cuid())
+  nombre        String
+  gradoId       String
+  grado         Grado    @relation(fields: [gradoId], references: [id], onDelete: Cascade)
+  institucionId String
+  institucion   Institucion @relation(fields: [institucionId], references: [id], onDelete: Cascade)
+
+  // Relaciones
+  estudiantes   Estudiante[]
+  asistencias   Asistencia[]
+
+  @@map("cursos")
+  @@unique([nombre, gradoId])
+  @@index([gradoId])
+  @@index([institucionId])
+}
+
+/// Representa el año lectivo
+model AnioLectivo {
+  id             String   @id @default(cuid())
+  ano            Int
+  fechaInicio    DateTime
+  fechaFin       DateTime
+  activo         Boolean  @default(true)
+  institucionId  String
+  institucion    Institucion @relation(fields: [institucionId], references: [id], onDelete: Cascade)
+
+  // Relaciones
+  valoresVariables ValorVariableEstudiante[]
+  alertas        Alerta[]
+  intervenciones Intervencion[]
+  asistencias    Asistencia[]
+
+  @@map("anios_lectivos")
+  @@unique([ano, institucionId])
+  @@index([institucionId])
+}
+
+/// Representa un estudiante matriculado
+model Estudiante {
+  id                String   @id @default(cuid())
+  nombre            String
+  apellido          String
+  documento         String   @unique
+  fechaNacimiento   DateTime
+  sexo              Sexo
+  activo            Boolean  @default(true)
+  fechaMatricula    DateTime @default(now())
+  fechaActualizacion DateTime @updatedAt
+
+  // Relaciones
+  institucionId     String
+  institucion       Institucion @relation(fields: [institucionId], references: [id], onDelete: Cascade)
+  cursoId           String
+  curso             Curso @relation(fields: [cursoId], references: [id], onDelete: Restrict)
+
+  // Relaciones
+  acudientes        Acudiente[]
+  valoresVariables  ValorVariableEstudiante[]
+  alertas           Alerta[]
+  intervenciones    Intervencion[]
+  asistencias       Asistencia[]
+
+  @@map("estudiantes")
+  @@unique([documento, institucionId])
+  @@index([institucionId])
+  @@index([cursoId])
+}
+
+// ========================================
+// ENTIDADES DE RIESGO
+// ========================================
+
+/// Representa un componente de riesgo (agrupa variables)
+model ComponenteRiesgo {
+  id             String   @id @default(cuid())
+  nombre         String
+  descripcion    String?
+  institucionId  String
+  institucion    Institucion @relation(fields: [institucionId], references: [id], onDelete: Cascade)
+
+  // Relaciones
+  variables      VariableRiesgo[]
+
+  @@map("componentes_riesgo")
+  @@unique([nombre, institucionId])
+  @@index([institucionId])
+}
+
+/// Representa una variable de riesgo
+model VariableRiesgo {
+  id              String   @id @default(cuid())
+  nombre          String
+  descripcion     String?
+  peso            Float    @default(1.0) // Peso para cálculo de riesgo
+  activa          Boolean  @default(true)
+  componenteId    String
+  componente      ComponenteRiesgo @relation(fields: [componenteId], references: [id], onDelete: Cascade)
+  institucionId   String
+  institucion     Institucion @relation(fields: [institucionId], references: [id], onDelete: Cascade)
+
+  // Relaciones
+  valoresVariables ValorVariableEstudiante[]
+  alertas         Alerta[]
+
+  @@map("variables_riesgo")
+  @@unique([nombre, institucionId])
+  @@index([componenteId])
+  @@index([institucionId])
+}
+
+/// Registro del valor de una variable en un estudiante
+model ValorVariableEstudiante {
+  id                 String   @id @default(cuid())
+  valor              Float    // Valor numérico de la variable (0-100)
+  observaciones      String?
+  fechaRegistro      DateTime @default(now())
+  fechaActualizacion DateTime @updatedAt
+
+  // Relaciones
+  estudianteId       String
+  estudiante         Estudiante @relation(fields: [estudianteId], references: [id], onDelete: Cascade)
+  variableId         String
+  variable           VariableRiesgo @relation(fields: [variableId], references: [id], onDelete: Restrict)
+  anioLectivoId      String
+  anioLectivo        AnioLectivo @relation(fields: [anioLectivoId], references: [id], onDelete: Restrict)
+  registradoPorId    String
+  registradoPor      Usuario @relation("registradoPor", fields: [registradoPorId], references: [id], onDelete: Restrict)
+
+  @@map("valores_variables_estudiante")
+  @@unique([estudianteId, variableId, anioLectivoId])
+  @@index([estudianteId])
+  @@index([variableId])
+  @@index([anioLectivoId])
+}
+
+/// Niveles de riesgo con rangos de puntaje
+model NivelRiesgo {
+  id             String   @id @default(cuid())
+  nombre         NivelRiesgoEnum @unique
+  puntajeMinimo  Float
+  puntajeMaximo  Float
+  color          String   // Ej: #FF0000 para rojo
+  descripcion    String?
+
+  // Relaciones
+  alertas        Alerta[]
+
+  @@map("niveles_riesgo")
+}
+
+// ========================================
+// ENTIDADES DE ALERTAS E INTERVENCIONES
+// ========================================
+
+/// Alerta generada cuando un estudiante supera riesgo
+model Alerta {
+  id             String   @id @default(cuid())
+  descripcion    String
+  activa         Boolean  @default(true)
+  fechaCreacion  DateTime @default(now())
+  fechaCierre    DateTime?
+
+  // Relaciones
+  estudianteId   String
+  estudiante     Estudiante @relation(fields: [estudianteId], references: [id], onDelete: Cascade)
+  variableId     String
+  variable       VariableRiesgo @relation(fields: [variableId], references: [id], onDelete: Restrict)
+  nivelRiesgoId  String
+  nivelRiesgo    NivelRiesgo @relation(fields: [nivelRiesgoId], references: [id], onDelete: Restrict)
+  anioLectivoId  String
+  anioLectivo    AnioLectivo @relation(fields: [anioLectivoId], references: [id], onDelete: Restrict)
+
+  @@map("alertas")
+  @@index([estudianteId])
+  @@index([variableId])
+  @@index([nivelRiesgoId])
+  @@index([activa])
+}
+
+/// Registro de intervenciones para prevenir la deserción
+model Intervencion {
+  id             String   @id @default(cuid())
+  descripcion    String   @db.Text
+  tipo           TipoIntervencion
+  resultado      ResultadoIntervencion @default(PENDIENTE)
+  observaciones  String?   @db.Text
+  fechaCreacion  DateTime @default(now())
+  fechaActualizacion DateTime @updatedAt
+
+  // Relaciones
+  estudianteId   String
+  estudiante     Estudiante @relation(fields: [estudianteId], references: [id], onDelete: Cascade)
+  usuarioId      String
+  usuario        Usuario @relation("usuarioIntervencion", fields: [usuarioId], references: [id], onDelete: Restrict)
+  anioLectivoId  String
+  anioLectivo    AnioLectivo @relation(fields: [anioLectivoId], references: [id], onDelete: Restrict)
+
+  @@map("intervenciones")
+  @@index([estudianteId])
+  @@index([usuarioId])
+  @@index([resultado])
+}
+
+// NOTA: Alias antiguo para compatibilidad (se puede eliminar)
+model User {
+  id      String @id @default(cuid())
+  email   String @unique
+  rol     Rol
+
+  rolId   String
+  RolModel RolModel @relation(fields: [rolId], references: [id])
+
+  @@map("users_legacy")
+}
+
+/// Registro de asistencia de estudiantes por periodo/materia
+model Asistencia {
+  id                 String   @id @default(cuid())
+  fecha              DateTime @db.Date
+  presente           Boolean  @default(true)
+  observaciones      String?
+  fechaCreacion      DateTime @default(now())
+  fechaActualizacion DateTime @updatedAt
+
+  // Relaciones
+  estudianteId    String
+  estudiante      Estudiante  @relation(fields: [estudianteId], references: [id], onDelete: Cascade)
+  cursoId         String
+  curso           Curso       @relation(fields: [cursoId], references: [id], onDelete: Restrict)
+  registradoPorId String
+  registradoPor   Usuario     @relation("registradoAsistencia", fields: [registradoPorId], references: [id], onDelete: Restrict)
+  anioLectivoId   String
+  anioLectivo     AnioLectivo @relation(fields: [anioLectivoId], references: [id], onDelete: Restrict)
+
+  @@unique([estudianteId, fecha])
+  @@map("asistencias")
+  @@index([estudianteId])
+  @@index([cursoId])
+  @@index([fecha])
+  @@index([anioLectivoId])
+}
