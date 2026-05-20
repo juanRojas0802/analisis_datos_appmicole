@@ -1,0 +1,465 @@
+### ═════════════════════════════════════════════════════════════════════════
+### PRUEBAS DE CAJA NEGRA - API REST (REST Client Extension)
+### ═════════════════════════════════════════════════════════════════════════
+###
+### Cómo usar:
+### 1. Instalar extensión "REST Client" en VSCode
+### 2. Ir a cada request y hacer click en "Send Request"
+### 3. Ver respuesta en el panel derecho
+###
+### Actualizar tokens manualmente después de login
+### ═════════════════════════════════════════════════════════════════════════
+
+### Variables globales
+@baseUrl = http://localhost:3000
+@adminToken = 
+@docenteToken = 
+@estudianteId = 
+@institucionId = 
+@usuarioId = 
+
+### ═════════════════════════════════════════════════════════
+### 1. AUTENTICACIÓN
+### ═════════════════════════════════════════════════════════
+
+### CASO 1: Signup Admin (crear usuario administrador)
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "nombre": "Admin Prueba",
+  "email": "admin-{{$timestamp}}@test.com",
+  "password": "AdminSecure123!",
+  "rol": "ADMINISTRADOR"
+}
+
+### CASO 2: Signup Docente (crear usuario docente)
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "nombre": "Docente Prueba",
+  "email": "docente-{{$timestamp}}@test.com",
+  "password": "DocenteSecure123!",
+  "rol": "DOCENTE"
+}
+
+### CASO 3: Login con credenciales correctas
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin-{{$timestamp}}@test.com",
+  "password": "AdminSecure123!"
+}
+
+### CASO 4: Login con credenciales incorrectas (esperar 401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nonexistent@test.com",
+  "password": "WrongPassword123!"
+}
+
+### CASO 5: Signup con email duplicado (esperar 409)
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "nombre": "Duplicate User",
+  "email": "admin-{{$timestamp}}@test.com",
+  "password": "DuplicatePwd123!",
+  "rol": "DOCENTE"
+}
+
+### CASO 6: Signup con password muy corto (esperar 400)
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "nombre": "Invalid User",
+  "email": "invalid-{{$timestamp}}@test.com",
+  "password": "123",
+  "rol": "DOCENTE"
+}
+
+### ═════════════════════════════════════════════════════════
+### 2. AUTORIZACIÓN (Guards)
+### ═════════════════════════════════════════════════════════
+
+### CASO 7: GET sin token (esperar 403 Forbidden)
+GET {{baseUrl}}/usuarios
+
+### CASO 8: GET con token inválido (esperar 401)
+GET {{baseUrl}}/usuarios
+Authorization: Bearer token_invalido_123
+
+### CASO 9: GET con token válido (esperar 200)
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{adminToken}}
+
+### CASO 10: Docente intenta acceder endpoint ADMIN (esperar 403)
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{docenteToken}}
+
+### ═════════════════════════════════════════════════════════
+### 3. INSTITUCIONES (CRUD)
+### ═════════════════════════════════════════════════════════
+
+### CASO 11: Crear institución (POST - esperar 201)
+POST {{baseUrl}}/instituciones
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Instituto Test {{$timestamp}}",
+  "codigoDane": "DANE-{{$timestamp}}",
+  "tipo": "Pública",
+  "direccion": "Calle 1 # 1",
+  "telefono": "5121234567",
+  "activa": true
+}
+
+### CASO 12: Listar instituciones (GET - esperar 200)
+GET {{baseUrl}}/instituciones
+Authorization: Bearer {{adminToken}}
+
+### CASO 13: Obtener institución por ID (GET - esperar 200)
+GET {{baseUrl}}/instituciones/{{institucionId}}
+Authorization: Bearer {{adminToken}}
+
+### CASO 14: Obtener institución inexistente (GET - esperar 404)
+GET {{baseUrl}}/instituciones/id-inexistente-123
+Authorization: Bearer {{adminToken}}
+
+### CASO 15: Actualizar institución (PATCH - esperar 200)
+PATCH {{baseUrl}}/instituciones/{{institucionId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Instituto Actualizado",
+  "tipo": "Privada"
+}
+
+### CASO 16: Eliminar institución (DELETE - esperar 200)
+DELETE {{baseUrl}}/instituciones/{{institucionId}}
+Authorization: Bearer {{adminToken}}
+
+### ═════════════════════════════════════════════════════════
+### 4. USUARIOS (CRUD)
+### ═════════════════════════════════════════════════════════
+
+### CASO 17: Crear usuario (POST - esperar 201)
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Usuario Test",
+  "apellido": "Apellido Test",
+  "email": "usuario-{{$timestamp}}@test.com",
+  "password": "UserPassword123!",
+  "rol": "DOCENTE",
+  "institucionId": "{{institucionId}}"
+}
+
+### CASO 18: Listar usuarios (GET - esperar 200)
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{adminToken}}
+
+### CASO 19: Obtener usuario por ID (GET - esperar 200)
+GET {{baseUrl}}/usuarios/{{usuarioId}}
+Authorization: Bearer {{adminToken}}
+
+### CASO 20: Actualizar usuario (PATCH - esperar 200)
+PATCH {{baseUrl}}/usuarios/{{usuarioId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "apellido": "Apellido Actualizado",
+  "rol": "COORDINADOR"
+}
+
+### CASO 21: Desactivar usuario (PATCH - esperar 200)
+PATCH {{baseUrl}}/usuarios/{{usuarioId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "activo": false
+}
+
+### CASO 22: Eliminar usuario (DELETE - esperar 200)
+DELETE {{baseUrl}}/usuarios/{{usuarioId}}
+Authorization: Bearer {{adminToken}}
+
+### ═════════════════════════════════════════════════════════
+### 5. ESTUDIANTES (CRUD)
+### ═════════════════════════════════════════════════════════
+
+### CASO 23: Crear estudiante (POST - esperar 201)
+POST {{baseUrl}}/estudiantes
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Juan",
+  "apellido": "Pérez",
+  "documento": "CC-{{$timestamp}}",
+  "fechaNacimiento": "2008-05-15",
+  "sexo": "M",
+  "cursoId": "curso-1"
+}
+
+### CASO 24: Listar estudiantes (GET - esperar 200)
+GET {{baseUrl}}/estudiantes
+Authorization: Bearer {{adminToken}}
+
+### CASO 25: Listar estudiantes filtrado por institución
+GET {{baseUrl}}/estudiantes?institucionId={{institucionId}}
+Authorization: Bearer {{adminToken}}
+
+### CASO 26: Obtener estudiante por ID (GET - esperar 200)
+GET {{baseUrl}}/estudiantes/{{estudianteId}}
+Authorization: Bearer {{adminToken}}
+
+### CASO 27: Actualizar estudiante (PATCH - esperar 200)
+PATCH {{baseUrl}}/estudiantes/{{estudianteId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "apellido": "Gómez",
+  "documento": "CC-NEW-{{$timestamp}}"
+}
+
+### CASO 28: Eliminar estudiante (DELETE - esperar 200)
+DELETE {{baseUrl}}/estudiantes/{{estudianteId}}
+Authorization: Bearer {{adminToken}}
+
+### CASO 29: Obtener estudiante eliminado (GET - esperar 404)
+GET {{baseUrl}}/estudiantes/{{estudianteId}}
+Authorization: Bearer {{adminToken}}
+
+### ═════════════════════════════════════════════════════════
+### 6. ALERTAS (Risk Management)
+### ═════════════════════════════════════════════════════════
+
+### CASO 30: Crear alerta de riesgo (POST - esperar 201)
+POST {{baseUrl}}/alertas
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "estudianteId": "{{estudianteId}}",
+  "descripcion": "Bajo rendimiento académico detectado",
+  "activa": true
+}
+
+### CASO 31: Listar todas las alertas (GET - esperar 200)
+GET {{baseUrl}}/alertas
+Authorization: Bearer {{adminToken}}
+
+### CASO 32: Filtrar alertas por estudiante (GET - esperar 200)
+GET {{baseUrl}}/alertas?estudianteId={{estudianteId}}
+Authorization: Bearer {{adminToken}}
+
+### CASO 33: Filtrar alertas activas (GET - esperar 200)
+GET {{baseUrl}}/alertas?activa=true
+Authorization: Bearer {{adminToken}}
+
+### CASO 34: Actualizar estado de alerta (PATCH - esperar 200)
+PATCH {{baseUrl}}/alertas/alerta-id-aqui
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "activa": false
+}
+
+### ═════════════════════════════════════════════════════════
+### 7. CUESTIONARIOS (Surveys)
+### ═════════════════════════════════════════════════════════
+
+### CASO 35: Crear pregunta de cuestionario (POST - esperar 201)
+POST {{baseUrl}}/cuestionarios/preguntas
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "texto": "¿Tiene dificultades en matemáticas?",
+  "opciones": ["Sí", "No", "A veces"],
+  "opcionesRiesgo": ["Sí", "A veces"],
+  "componenteId": "componente-1",
+  "institucionId": "{{institucionId}}"
+}
+
+### CASO 36: Registrar respuestas de cuestionario (POST - esperar 201)
+POST {{baseUrl}}/cuestionarios/respuestas
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "estudianteId": "{{estudianteId}}",
+  "anioLectivoId": "2026",
+  "respuestas": [
+    {
+      "preguntaId": "preg-1",
+      "respuesta": "Sí"
+    }
+  ]
+}
+
+### CASO 37: Obtener respuestas estudiante (GET - esperar 200)
+GET {{baseUrl}}/cuestionarios/respuestas/{{estudianteId}}
+Authorization: Bearer {{adminToken}}
+
+### ═════════════════════════════════════════════════════════
+### 8. REPORTES (Analytics)
+### ═════════════════════════════════════════════════════════
+
+### CASO 38: Obtener estudiantes en riesgo (GET - esperar 200)
+GET {{baseUrl}}/reportes/riesgo
+Authorization: Bearer {{adminToken}}
+
+### CASO 39: Obtener estudiantes en riesgo crítico (GET - esperar 200)
+GET {{baseUrl}}/reportes/riesgo/critico
+Authorization: Bearer {{adminToken}}
+
+### CASO 40: Análisis por curso (GET - esperar 200)
+GET {{baseUrl}}/reportes/analisis?cursoId=curso-1
+Authorization: Bearer {{adminToken}}
+
+### CASO 41: Distribución de alertas (GET - esperar 200)
+GET {{baseUrl}}/reportes/alertas/distribucion
+Authorization: Bearer {{adminToken}}
+
+### CASO 42: Alertas por nivel de riesgo (GET - esperar 200)
+GET {{baseUrl}}/reportes/alertas/por-nivel
+Authorization: Bearer {{adminToken}}
+
+### ═════════════════════════════════════════════════════════
+### 9. VALIDACIÓN DE ERRORES
+### ═════════════════════════════════════════════════════════
+
+### CASO 43: Email inválido en signup (esperar 400)
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "nombre": "Invalid Email User",
+  "email": "notanemail",
+  "password": "Password123!",
+  "rol": "DOCENTE"
+}
+
+### CASO 44: Campo requerido faltante (esperar 400)
+POST {{baseUrl}}/estudiantes
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Sin Apellido",
+  "documento": "DOC-123"
+}
+
+### CASO 45: Endpoint no existente (esperar 404)
+GET {{baseUrl}}/ruta-inexistente-123
+Authorization: Bearer {{adminToken}}
+
+### CASO 46: Enviar JSON inválido (esperar 400)
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "nombre": "Invalid JSON",
+  "email": "test@test.com"
+  "password": "Missing comma"
+}
+
+### ═════════════════════════════════════════════════════════
+### 10. FLUJOS COMPLETOS (Happy Path)
+### ═════════════════════════════════════════════════════════
+
+### FLUJO 1: Registro de estudiante con alerta
+### Paso 1: Crear institución
+POST {{baseUrl}}/instituciones
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Flujo Test {{$timestamp}}",
+  "codigoDane": "FLUJO-{{$timestamp}}",
+  "tipo": "Pública",
+  "activa": true
+}
+
+### Paso 2: Crear usuario (docente) en la institución
+### (Usar institucionId de Paso 1)
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Docente Flujo",
+  "apellido": "Test",
+  "email": "docente-flujo-{{$timestamp}}@test.com",
+  "password": "Password123!",
+  "rol": "DOCENTE",
+  "institucionId": "id-del-paso-1"
+}
+
+### Paso 3: Crear estudiante
+POST {{baseUrl}}/estudiantes
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Estudiante",
+  "apellido": "Flujo",
+  "documento": "DOC-FLUJO-{{$timestamp}}",
+  "fechaNacimiento": "2008-01-01",
+  "sexo": "F",
+  "cursoId": "curso-1"
+}
+
+### Paso 4: Registrar respuestas (genera alerta automáticamente)
+POST {{baseUrl}}/cuestionarios/respuestas
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "estudianteId": "id-del-paso-3",
+  "anioLectivoId": "2026",
+  "respuestas": [
+    {"preguntaId": "preg-riesgo", "respuesta": "Sí"}
+  ]
+}
+
+### Paso 5: Verificar que se creó la alerta
+GET {{baseUrl}}/alertas?estudianteId=id-del-paso-3
+Authorization: Bearer {{adminToken}}
+
+### ═════════════════════════════════════════════════════════
+### NOTAS IMPORTANTES
+### ═════════════════════════════════════════════════════════
+###
+### 1. Actualizar variables (@adminToken, @institucionId, etc.)
+###    después de cada respuesta exitosa
+###
+### 2. {{$timestamp}} se reemplaza automáticamente con timestamp actual
+###
+### 3. Los status esperados son:
+###    - 200: OK
+###    - 201: Created
+###    - 400: Bad Request (validación)
+###    - 401: Unauthorized (sin token)
+###    - 403: Forbidden (sin permisos)
+###    - 404: Not Found
+###    - 409: Conflict (duplicado)
+###
+### 4. Para ver respuestas: Ver panel Response en VSCode
+###

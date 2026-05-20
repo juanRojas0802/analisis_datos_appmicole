@@ -10,6 +10,7 @@ describe('EstudiantesController', () => {
   const mockEstudiantesService = {
     crearEstudiante: jest.fn(),
     obtenerTodos: jest.fn(),
+    obtenerPorCurso: jest.fn(),
     obtenerPorId: jest.fn(),
     actualizarEstudiante: jest.fn(),
     eliminarEstudiante: jest.fn(),
@@ -107,6 +108,34 @@ describe('EstudiantesController', () => {
       const resultado = await controller.obtenerTodos(mockRequest);
 
       expect(resultado).toEqual([]);
+    });
+
+    it('[RAMA] ADMINISTRADOR puede ver todos los estudiantes sin filtro (línea 87)', async () => {
+      const mockRequest = { user: { rol: 'ADMINISTRADOR', institucionId: 'inst-123' } };
+      mockEstudiantesService.obtenerTodos.mockResolvedValueOnce([]);
+
+      await controller.obtenerTodos(mockRequest);
+
+      // Admin sin institucionId en query → undefined
+      expect(mockEstudiantesService.obtenerTodos).toHaveBeenCalledWith(undefined);
+    });
+
+    it('[RAMA] ADMINISTRADOR filtra por institucionId cuando se pasa en query', async () => {
+      const mockRequest = { user: { rol: 'ADMINISTRADOR', institucionId: 'inst-123' } };
+      mockEstudiantesService.obtenerTodos.mockResolvedValueOnce([]);
+
+      await controller.obtenerTodos(mockRequest, 'inst-filtro');
+
+      expect(mockEstudiantesService.obtenerTodos).toHaveBeenCalledWith('inst-filtro');
+    });
+
+    it('[RAMA] obtenerTodos con cursoId delega a obtenerPorCurso', async () => {
+      const mockRequest = { user: { rol: 'DOCENTE', institucionId: 'inst-123' } };
+      mockEstudiantesService.obtenerPorCurso.mockResolvedValueOnce([mockEstudiante]);
+
+      await controller.obtenerTodos(mockRequest, undefined, 'curso-abc');
+
+      expect(mockEstudiantesService.obtenerPorCurso).toHaveBeenCalledWith('curso-abc');
     });
   });
 

@@ -85,7 +85,7 @@ describe('EstudiantesService', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
   });
 
   describe('crearEstudiante', () => {
@@ -122,6 +122,7 @@ describe('EstudiantesService', () => {
         cursoId: 'curso-123',
       };
 
+      mockPrismaService.curso.findUnique.mockResolvedValueOnce(mockCurso);
       mockPrismaService.estudiante.findUnique.mockResolvedValueOnce(
         mockEstudiante,
       );
@@ -148,6 +149,28 @@ describe('EstudiantesService', () => {
         service.crearEstudiante(createDto, 'inst-123'),
       ).rejects.toThrow(NotFoundException);
     });
+
+    it('[RAMA] usa institucionId del curso cuando no se proporciona (línea 45)', async () => {
+      const createDto = {
+        nombre: 'Ana',
+        apellido: 'López',
+        documento: '9999999',
+        fechaNacimiento: '2011-01-01',
+        sexo: Sexo.FEMENINO,
+        cursoId: 'curso-123',
+      };
+      const mockCursoConInst = { ...mockCurso, institucionId: 'inst-del-curso' };
+
+      mockPrismaService.curso.findUnique.mockResolvedValueOnce(mockCursoConInst);
+      mockPrismaService.estudiante.findUnique.mockResolvedValueOnce(null);
+      mockPrismaService.estudiante.create.mockResolvedValueOnce(mockEstudiante);
+
+      // Sin pasar institucionId (undefined)
+      const resultado = await service.crearEstudiante(createDto, undefined);
+
+      expect(resultado).toEqual(mockEstudiante);
+      expect(mockPrismaService.estudiante.create).toHaveBeenCalled();
+    });
   });
 
   describe('obtenerTodos', () => {
@@ -162,12 +185,13 @@ describe('EstudiantesService', () => {
 
       expect(resultado).toEqual(estudiantes);
       expect(mockPrismaService.estudiante.findMany).toHaveBeenCalledWith({
-        where: { institucionId: 'inst-123' },
+        where: { institucionId: 'inst-123', activo: true },
         include: {
           curso: { include: { grado: true } },
           acudientes: true,
+          institucion: { select: { id: true, nombre: true, tipo: true } },
         },
-        orderBy: { nombre: 'asc' },
+        orderBy: [{ institucion: { nombre: 'asc' } }, { nombre: 'asc' }],
       });
     });
 
@@ -177,6 +201,16 @@ describe('EstudiantesService', () => {
       const resultado = await service.obtenerTodos('inst-123');
 
       expect(resultado).toEqual([]);
+    });
+
+    it('[RAMA] obtiene todos sin filtro cuando no se pasa institucionId (línea 83)', async () => {
+      mockPrismaService.estudiante.findMany.mockResolvedValueOnce([]);
+
+      await service.obtenerTodos(undefined);
+
+      expect(mockPrismaService.estudiante.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { activo: true } }),
+      );
     });
   });
 
@@ -192,7 +226,7 @@ describe('EstudiantesService', () => {
 
       expect(resultado).toEqual(estudiantes);
       expect(mockPrismaService.estudiante.findMany).toHaveBeenCalledWith({
-        where: { cursoId: 'curso-123' },
+        where: { cursoId: 'curso-123', activo: true },
         include: { acudientes: true },
         orderBy: { nombre: 'asc' },
       });
@@ -246,6 +280,34 @@ describe('EstudiantesService', () => {
       await expect(
         service.actualizarEstudiante('est-inexistente', {}),
       ).rejects.toThrow(NotFoundException);
+    });
+
+    it('[RAMA] actualiza con todos los campos (cubre spreads líneas 157-165)', async () => {
+      const updateDto = {
+        apellido: 'García',
+        documento: '0987654321',
+        fechaNacimiento: '2010-06-20',
+        sexo: Sexo.FEMENINO,
+        cursoId: 'curso-456',
+        institucionId: 'inst-789',
+        activo: false,
+      };
+      const actualizado = { ...mockEstudiante, ...updateDto };
+
+      mockPrismaService.estudiante.findUnique.mockResolvedValueOnce(mockEstudiante);
+      mockPrismaService.estudiante.update.mockResolvedValueOnce(actualizado);
+
+      await service.actualizarEstudiante('est-123', updateDto);
+
+      expect(mockPrismaService.estudiante.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            apellido: 'García',
+            cursoId: 'curso-456',
+            activo: false,
+          }),
+        }),
+      );
     });
   });
 
@@ -336,4 +398,43 @@ describe('EstudiantesService', () => {
       expect(resultado).toEqual([]);
     });
   });
-});
+  describe('actualizarAcudiente', () => {
+    it('debería actualizar el acudiente correctamente', async () => {
+      const dto = { telefono: '3009999999' };
+      const acudienteActualizado = { ...mockAcudiente, telefono: '3009999999' };
+
+      mockPrismaService.acudiente.findUnique.mockResolvedValueOnce(mockAcudiente);
+      mockPrismaService.acudiente.update.mockResolvedValueOnce(acudienteActualizado);
+
+      const resultado = await service.actualizarAcudiente('acud-123', dto);
+
+      expect(resultado.telefono).toBe('3009999999');
+      expect(mockPrismaService.acudiente.update).toHaveBeenCalled();
+    });
+
+    it('debería lanzar NotFoundException si acudiente no existe', async () => {
+      mockPrismaService.acudiente.findUnique.mockResolvedValueOnce(null);
+
+      await expect(service.actualizarAcudiente('acud-x', {})).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('eliminarAcudiente', () => {
+    it('debería desactivar el acudiente (soft delete)', async () => {
+      mockPrismaService.acudiente.findUnique.mockResolvedValueOnce(mockAcudiente);
+      mockPrismaService.acudiente.update.mockResolvedValueOnce({ ...mockAcudiente, activo: false });
+
+      await service.eliminarAcudiente('acud-123');
+
+      expect(mockPrismaService.acudiente.update).toHaveBeenCalledWith({
+        where: { id: 'acud-123' },
+        data: { activo: false },
+      });
+    });
+
+    it('debería lanzar NotFoundException si acudiente no existe', async () => {
+      mockPrismaService.acudiente.findUnique.mockResolvedValueOnce(null);
+
+      await expect(service.eliminarAcudiente('acud-x')).rejects.toThrow(NotFoundException);
+    });
+  });});

@@ -91,50 +91,37 @@ describe('ReportesService', () => {
     it('debería retornar distribución por grado correctamente', async () => {
       const institucionId = 'inst-123';
 
-      const mockGrados = [
-        {
-          id: 'grado-1',
-          nombreGrado: '1° Básico',
-          numero: 1,
-          institucionId,
-          cursos: [
-            {
-              id: 'curso-1',
-              nombre: '1° A',
-              gradoId: 'grado-1',
-              institucionId,
-              estudiantes: [{ id: 'est-1' }, { id: 'est-2' }],
-            },
-          ],
-        },
-      ];
-
-      mockPrismaService.grado.findMany.mockResolvedValueOnce(mockGrados);
+      // El servicio usa estudiante.count para cada uno de los 6 grados (6-11)
+      mockPrismaService.estudiante.count.mockResolvedValueOnce(5); // Sexto
+      mockPrismaService.estudiante.count.mockResolvedValueOnce(3); // Séptimo
+      mockPrismaService.estudiante.count.mockResolvedValueOnce(4); // Octavo
+      mockPrismaService.estudiante.count.mockResolvedValueOnce(2); // Noveno
+      mockPrismaService.estudiante.count.mockResolvedValueOnce(6); // Décimo
+      mockPrismaService.estudiante.count.mockResolvedValueOnce(1); // Undécimo
 
       const resultado = await service.obtenerDistribucionPorGrado(
         institucionId,
       );
 
-      expect(resultado).toEqual([
-        {
-          grado: '1° Básico',
-          numero: 1,
-          totalEstudiantes: 2,
-          totalCursos: 1,
-        },
-      ]);
+      expect(resultado.length).toBe(6);
+      expect(resultado[0]).toEqual({ grado: 'Sexto', numero: 6, totalEstudiantes: 5 });
+      expect(resultado[5]).toEqual({ grado: 'Undécimo', numero: 11, totalEstudiantes: 1 });
     });
 
-    it('debería retornar array vacío si no hay grados', async () => {
+    it('debería retornar los 6 grados con 0 estudiantes cuando no hay matriculados', async () => {
       const institucionId = 'inst-123';
 
-      mockPrismaService.grado.findMany.mockResolvedValueOnce([]);
+      // El servicio siempre retorna los 6 grados fijos (6-11); mock 6 llamadas a estudiante.count
+      for (let i = 0; i < 6; i++) {
+        mockPrismaService.estudiante.count.mockResolvedValueOnce(0);
+      }
 
       const resultado = await service.obtenerDistribucionPorGrado(
         institucionId,
       );
 
-      expect(resultado).toEqual([]);
+      expect(resultado.length).toBe(6);
+      expect(resultado.every((g: any) => g.totalEstudiantes === 0)).toBe(true);
     });
   });
 
@@ -143,12 +130,12 @@ describe('ReportesService', () => {
       const institucionId = 'inst-123';
 
       const mockAlertas = [
-        { nivelRiesgoId: 'BAJO' },
-        { nivelRiesgoId: 'BAJO' },
-        { nivelRiesgoId: 'BAJO' },
-        { nivelRiesgoId: 'MEDIO' },
-        { nivelRiesgoId: 'ALTO' },
-        { nivelRiesgoId: 'CRITICO' },
+        { nivelRiesgo: { nombre: 'BAJO' } },
+        { nivelRiesgo: { nombre: 'BAJO' } },
+        { nivelRiesgo: { nombre: 'BAJO' } },
+        { nivelRiesgo: { nombre: 'MEDIO' } },
+        { nivelRiesgo: { nombre: 'ALTO' } },
+        { nivelRiesgo: { nombre: 'CRITICO' } },
       ];
 
       mockPrismaService.alerta.findMany.mockResolvedValueOnce(mockAlertas);
@@ -178,6 +165,21 @@ describe('ReportesService', () => {
       expect(resultado.ALTO).toBe(0);
       expect(resultado.CRITICO).toBe(0);
     });
+
+    it('debería ignorar alertas con nivelRiesgo nulo o nivel desconocido', async () => {
+      const institucionId = 'inst-123';
+      const mockAlertas = [
+        { nivelRiesgo: null },
+        { nivelRiesgo: { nombre: 'DESCONOCIDO' } },
+        { nivelRiesgo: { nombre: 'BAJO' } },
+      ];
+      mockPrismaService.alerta.findMany.mockResolvedValueOnce(mockAlertas);
+
+      const resultado = await service.obtenerDistribucionAlertas(institucionId);
+
+      expect(resultado.BAJO).toBe(1);
+      expect(resultado.MEDIO).toBe(0);
+    });
   });
 
   describe('obtenerEstudiantesRiesgoCritico', () => {
@@ -193,8 +195,8 @@ describe('ReportesService', () => {
           institucionId,
           cursoId: 'curso-1',
           alertas: [
-            { id: 'alert-1', nivelRiesgoId: 'CRITICO' },
-            { id: 'alert-2', nivelRiesgoId: 'ALTO' },
+            { id: 'alert-1', nivelRiesgo: { nombre: 'CRITICO' } },
+            { id: 'alert-2', nivelRiesgo: { nombre: 'ALTO' } },
           ],
           curso: {
             id: 'curso-1',
@@ -215,6 +217,54 @@ describe('ReportesService', () => {
 
       expect(Array.isArray(resultado)).toBe(true);
       expect(resultado.length).toBeGreaterThan(0);
+    });
+
+    it('debería ordenar estudiantes por número de alertas altas (cubre comparador sort)', async () => {
+      const institucionId = 'inst-123';
+      const mockEstudiantes = [
+        {
+          id: 'est-1',
+          nombre: 'Juan',
+          apellido: 'Pérez',
+          documento: '111',
+          institucionId,
+          cursoId: 'curso-1',
+          alertas: [
+            { id: 'a1', nivelRiesgo: { nombre: 'ALTO' } },
+          ],
+          curso: { id: 'curso-1', nombre: '6° A', grado: { id: 'g1', numero: 6 } },
+        },
+        {
+          id: 'est-2',
+          nombre: 'María',
+          apellido: 'García',
+          documento: '222',
+          institucionId,
+          cursoId: 'curso-1',
+          alertas: [
+            { id: 'a2', nivelRiesgo: { nombre: 'CRITICO' } },
+            { id: 'a3', nivelRiesgo: { nombre: 'ALTO' } },
+          ],
+          curso: { id: 'curso-1', nombre: '6° A', grado: { id: 'g1', numero: 6 } },
+        },
+      ];
+
+      mockPrismaService.estudiante.findMany.mockResolvedValueOnce(mockEstudiantes);
+
+      const resultado = await service.obtenerEstudiantesRiesgoCritico(institucionId, 10);
+
+      expect(Array.isArray(resultado)).toBe(true);
+      // Est-2 tiene 2 alertas altas, debe aparecer primero
+      expect(resultado[0].id).toBe('est-2');
+    });
+
+    it('[RAMA] usa valor por defecto de limit cuando no se pasa (línea 120)', async () => {
+      mockPrismaService.estudiante.findMany.mockResolvedValueOnce([]);
+
+      // No se pasa limit — usa el default 10
+      const resultado = await service.obtenerEstudiantesRiesgoCritico('inst-123');
+
+      expect(Array.isArray(resultado)).toBe(true);
     });
   });
 

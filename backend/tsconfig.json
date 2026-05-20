@@ -26,6 +26,7 @@
       "@/*": ["src/*"],
       "@common/*": ["src/common/*"],
       "@modules/*": ["src/modules/*"]
-    }
+    },
+    "types": ["jest", "node"]
   }
 }

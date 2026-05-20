@@ -10,6 +10,10 @@ module.exports = {
   },
   collectCoverageFrom: [
     '**/*.(t|j)s',
+    '!**/*.module.ts',
+    '!**/main.ts',
+    '!**/index.ts',
+    '!**/*.spec.ts',
   ],
   coverageDirectory: '../coverage',
   testEnvironment: 'node',

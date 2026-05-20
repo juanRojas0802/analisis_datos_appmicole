@@ -249,4 +249,165 @@ describe('AuthService', () => {
       expect(esValida).toBe(false);
     });
   });
+
+  // ================================================
+  // CAJA BLANCA: signup
+  // Ramas identificadas:
+  //   1. usuarioExistente !== null       → throw ConflictException (email duplicado)
+  //   2. institutionRecord === null      → throw ConflictException (institución no existe)
+  //   3. Camino feliz                    → crear usuario y retornar token
+  // ================================================
+  describe('signup - CAJA BLANCA', () => {
+    const signupDto = {
+      nombre: 'Ana',
+      apellido: 'García',
+      email: 'ana@colegio.edu.co',
+      password: 'SecurePass123',
+      institucionId: 'inst-123',
+    };
+
+    const mockNuevoUsuario = {
+      id: 'user-nuevo',
+      nombre: 'Ana',
+      apellido: 'García',
+      email: 'ana@colegio.edu.co',
+      password: '$2b$10$hash_de_la_contrasena',
+      rol: 'DOCENTE',
+      activo: true,
+      institucionId: 'inst-123',
+      ultimoAcceso: null,
+    };
+
+    const mockInstitucion = { id: 'inst-123', nombre: 'Colegio Nacional' };
+
+    // ── RAMA 1: Email ya existe ──────────────────────────────────
+    it('[RAMA 1] lanza ConflictException si el email ya está registrado', async () => {
+      // El usuario ya existe → findUnique retorna algo
+      mockPrismaService.usuario.findUnique.mockResolvedValueOnce(mockUser);
+
+      await expect(service.signup(signupDto)).rejects.toThrow(
+        'El email ya está registrado en el sistema',
+      );
+      // No debe haber intentado crear el usuario
+      expect(mockPrismaService.usuario.update).not.toHaveBeenCalled();
+    });
+
+    // ── RAMA 2: Institución no existe ───────────────────────────
+    it('[RAMA 2] lanza ConflictException si la institución no existe', async () => {
+      // Email libre
+      mockPrismaService.usuario.findUnique.mockResolvedValueOnce(null);
+      // Institución no encontrada
+      (mockPrismaService as any).institucion = { findUnique: jest.fn().mockResolvedValueOnce(null) };
+
+      // Forzamos que el servicio llame al mock correcto
+      const prismaMock = module['_instanceLinksHost']
+        ? null
+        : null; // solo para anotar
+
+      // Reemplazamos prismaService para esta prueba específica
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          {
+            provide: PrismaService,
+            useValue: {
+              usuario: { findUnique: jest.fn().mockResolvedValueOnce(null), create: jest.fn(), update: jest.fn() },
+              institucion: { findUnique: jest.fn().mockResolvedValueOnce(null) },
+            },
+          },
+          { provide: JwtTokenService, useValue: mockJwtTokenService },
+        ],
+      }).compile();
+
+      const localService = moduleRef.get<AuthService>(AuthService);
+
+      await expect(localService.signup(signupDto)).rejects.toThrow(
+        'La institución seleccionada no existe',
+      );
+    });
+
+    // ── CAMINO FELIZ: signup exitoso ─────────────────────────────
+    it('[CAMINO FELIZ] crea usuario nuevo y retorna token JWT', async () => {
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          {
+            provide: PrismaService,
+            useValue: {
+              usuario: {
+                findUnique: jest.fn().mockResolvedValueOnce(null),
+                create: jest.fn().mockResolvedValueOnce(mockNuevoUsuario),
+                update: jest.fn(),
+              },
+              institucion: {
+                findUnique: jest.fn().mockResolvedValueOnce(mockInstitucion),
+              },
+            },
+          },
+          {
+            provide: JwtTokenService,
+            useValue: { generarToken: jest.fn().mockReturnValueOnce('token-nuevo') },
+          },
+        ],
+      }).compile();
+
+      // Mock de bcrypt.hash
+      (bcrypt.hash as jest.Mock).mockResolvedValueOnce('$2b$10$hashedpass');
+
+      const localService = moduleRef.get<AuthService>(AuthService);
+      const resultado = await localService.signup(signupDto);
+
+      expect(resultado).toHaveProperty('access_token', 'token-nuevo');
+      expect(resultado).toHaveProperty('token_type', 'Bearer');
+      expect(resultado.usuario.email).toBe(signupDto.email);
+      expect(resultado.usuario.rol).toBe('DOCENTE');
+    });
+
+    // ── RAMA: apellido opcional (undefined → '') ─────────────────
+    it('[RAMA] usa apellido vacío cuando no se proporciona', async () => {
+      const dtoSinApellido = {
+        nombre: 'Juan',
+        email: 'juan@inst.edu',
+        institucionId: 'inst-001',
+        password: 'pass123',
+      };
+      const usuarioSinApellido = {
+        id: 'user-new',
+        nombre: 'Juan',
+        apellido: '',
+        email: dtoSinApellido.email,
+        rol: 'DOCENTE',
+        institucionId: 'inst-001',
+      };
+
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          {
+            provide: PrismaService,
+            useValue: {
+              usuario: {
+                findUnique: jest.fn().mockResolvedValueOnce(null),
+                create: jest.fn().mockResolvedValueOnce(usuarioSinApellido),
+                update: jest.fn(),
+              },
+              institucion: {
+                findUnique: jest.fn().mockResolvedValueOnce({ id: 'inst-001', nombre: 'Test' }),
+              },
+            },
+          },
+          {
+            provide: JwtTokenService,
+            useValue: { generarToken: jest.fn().mockReturnValueOnce('tok') },
+          },
+        ],
+      }).compile();
+
+      (bcrypt.hash as jest.Mock).mockResolvedValueOnce('$2b$hashed');
+      const localService = moduleRef.get<AuthService>(AuthService);
+      const resultado = await localService.signup(dtoSinApellido as any);
+
+      expect(resultado.usuario.apellido).toBe('');
+    });
+  });
 });

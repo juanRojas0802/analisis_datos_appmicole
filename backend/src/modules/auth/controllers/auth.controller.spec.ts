@@ -8,6 +8,7 @@ describe('AuthController', () => {
 
   const mockAuthService = {
     login: jest.fn(),
+    signup: jest.fn(),
   };
 
   const mockLoginDto = {
@@ -122,4 +123,39 @@ describe('AuthController', () => {
       expect(resultado.expires_in).toBe('7d');
     });
   });
-});
+  describe('signup', () => {
+    const mockSignupDto = {
+      nombre: 'María López',
+      email: 'maria@colegio.edu.co',
+      password: 'pass123',
+      institucionId: 'inst-456',
+    };
+    const mockSignupResponse = {
+      access_token: 'new-jwt-token',
+      token_type: 'Bearer',
+      expires_in: '7d',
+      usuario: {
+        id: 'user-new',
+        nombre: 'María López',
+        apellido: '',
+        email: 'maria@colegio.edu.co',
+        rol: 'DOCENTE',
+        institucionId: 'inst-456',
+      },
+    };
+
+    it('debería registrar nuevo usuario y retornar token', async () => {
+      mockAuthService.signup.mockResolvedValueOnce(mockSignupResponse);
+
+      const resultado = await controller.signup(mockSignupDto as any);
+
+      expect(resultado).toEqual(mockSignupResponse);
+      expect(mockAuthService.signup).toHaveBeenCalledWith(mockSignupDto);
+    });
+
+    it('debería propagar excepciones del servicio en signup', async () => {
+      mockAuthService.signup.mockRejectedValueOnce(new Error('Email ya registrado'));
+
+      await expect(controller.signup(mockSignupDto as any)).rejects.toThrow('Email ya registrado');
+    });
+  });});

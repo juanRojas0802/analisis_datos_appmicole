@@ -1,0 +1,750 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Cuestionarios - AppMicole</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon_io/favicon-32x32.png">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+    .navbar { background: white; box-shadow: 0 2px 4px rgba(0,0,0,.1); margin-bottom: 28px; }
+    .navbar-brand { color: white !important; -webkit-text-fill-color: white !important; font-weight: 800; font-size: 1.15rem; letter-spacing: -.3px; }
+    .navbar-brand i { color: white !important; -webkit-text-fill-color: white !important; }
+    .nav-link { font-size: .93rem !important; padding: .5rem .9rem !important; letter-spacing: .01em; }
+    .nav-link:hover, .nav-link.active { color: white !important; }
+
+    .card-panel { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); overflow: hidden; margin-bottom: 20px; }
+    .card-panel .panel-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; border-bottom: 1px solid #eee; }
+    .card-panel .panel-header h5 { margin: 0; font-weight: 700; }
+    .card-panel .panel-body { padding: 20px 22px; }
+
+    .filter-panel { background: white; border-radius: 12px; padding: 18px 22px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 20px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 16px; margin-bottom: 20px; }
+    .stat-card { background: white; border-radius: 12px; padding: 18px 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .stat-card .num { font-size: 2rem; font-weight: 800; }
+    .stat-card .lbl { font-size: .8rem; color: #888; margin-top: 2px; }
+    .stat-card.blue  .num { color: #007bff; }
+    .stat-card.green .num { color: #198754; }
+    .stat-card.orange .num { color: #fd7e14; }
+
+    .table-panel { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); overflow: hidden; }
+    .table thead { background: linear-gradient(135deg,#6f42c1,#4c2a8c); color: white; }
+    .table thead th { border: none; font-weight: 600; padding: 12px 14px; }
+    .table tbody td { padding: 10px 14px; vertical-align: middle; border-color: #f0f0f0; }
+    .table tbody tr:hover { background: #f8f9fa; }
+
+    .componente-badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: .78rem; font-weight: 700; }
+    .comp-0 { background:#dbeafe; color:#1e40af; }
+    .comp-1 { background:#dcfce7; color:#166534; }
+    .comp-2 { background:#fef9c3; color:#854d0e; }
+    .comp-3 { background:#fce7f3; color:#9d174d; }
+    .comp-4 { background:#ede9fe; color:#5b21b6; }
+    .comp-5 { background:#fee2e2; color:#991b1b; }
+
+    .opcion-tag { display: inline-block; padding: 2px 10px; margin: 2px; border-radius: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: .8rem; }
+    .opcion-riesgo-tag { background: #fff1f2; border-color: #fca5a5; color: #991b1b; }
+
+    .empty-state { text-align: center; padding: 50px 20px; color: #aaa; }
+    .empty-state i { font-size: 3rem; margin-bottom: 12px; }
+
+    .modal-header-purple { background: linear-gradient(135deg,#6f42c1,#4c2a8c); color: white; }
+    .modal-header-purple .btn-close { filter: brightness(0) invert(1); }
+
+    .pregunta-card { background: #f8f9fa; border-left: 4px solid #6f42c1; border-radius: 0 8px 8px 0; padding: 14px 18px; margin-bottom: 10px; }
+    .pregunta-card .pregunta-texto { font-weight: 700; font-size: .95rem; margin-bottom: 8px; }
+
+    /* Opciones en el formulario de "Aplicar" */
+    .opcion-btn { width: 100%; text-align: left; padding: 8px 14px; margin: 3px 0; border: 2px solid #dee2e6; border-radius: 8px; background: white; cursor: pointer; font-size: .88rem; transition: all .15s; }
+    .opcion-btn:hover { border-color: #6f42c1; background: #f5f0ff; }
+    .opcion-btn.selected { border-color: #6f42c1; background: #ede9fe; color: #4c2a8c; font-weight: 600; }
+
+    /* Gráficas */
+    .chart-wrapper { max-width: 380px; margin: 0 auto; }
+    .analisis-pregunta-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); padding: 18px 22px; margin-bottom: 16px; }
+    .analisis-pregunta-card h6 { font-weight: 700; color: #4c2a8c; margin-bottom: 12px; }
+
+    @media (max-width:768px) {
+      .stats-row { grid-template-columns: repeat(2,1fr); }
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 55%, #0d9488 100%);
+      color: white;
+      padding: 36px 32px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(30,58,138,0.18);
+    }
+    .hero-banner h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .hero-banner p {
+      font-size: 1rem;
+      opacity: 0.92;
+      margin-bottom: 0;
+    }  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-lg">
+      <a class="navbar-brand fw-bold" href="./home.html"><i class="bi bi-people"></i> AppMicole</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="./home.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="./estudiantes.html">Estudiantes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./instituciones.html">Instituciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./alertas.html">Alertas</a></li>
+          <li class="nav-item"><a class="nav-link" href="./intervenciones.html">Observaciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+          <li class="nav-item"><a class="nav-link" href="./riesgo.html">Riesgo</a></li>
+          <li class="nav-item"><a class="nav-link" href="./reportes.html">Reportes</a></li>
+          <li class="nav-item"><a class="nav-link" href="./asistencias.html">Asistencias</a></li>
+          <li class="nav-item"><a class="nav-link active fw-semibold" href="./cuestionarios.html">Cuestionarios</a></li>
+          <li class="nav-item">
+            <button class="btn btn-outline-light btn-sm" onclick="handleLogout()">
+              <i class="bi bi-box-arrow-right"></i> Salir
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-lg">
+
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+      <div>
+        <a href="./home.html" class="text-primary text-decoration-none fw-semibold small">
+          <i class="bi bi-chevron-left"></i> Volver
+        </a>
+        <h1 class="fw-bold mt-1 mb-0" style="font-size:1.9rem">
+          <i class="bi bi-clipboard-check-fill" style="color:#6f42c1"></i> Cuestionarios de Riesgo
+        </h1>
+        <p class="text-muted mt-1 mb-0">Preguntas cerradas por componente de riesgo y análisis de respuestas</p>
+      </div>
+    </div>
+
+    <!-- Alertas de feedback -->
+    <div id="feedbackAlert" class="alert d-none mb-3" role="alert"></div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="mainTabs">
+      <li class="nav-item">
+        <button class="nav-link active" id="tab-preguntas" onclick="mostrarTab('preguntas')">
+          <i class="bi bi-list-ul"></i> Banco de Preguntas
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="tab-aplicar" onclick="mostrarTab('aplicar')">
+          <i class="bi bi-pencil-square"></i> Aplicar Cuestionario
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="tab-analisis" onclick="mostrarTab('analisis')">
+          <i class="bi bi-bar-chart-fill"></i> Análisis
+        </button>
+      </li>
+    </ul>
+
+    <!-- ==================== TAB: BANCO DE PREGUNTAS ==================== -->
+    <div id="seccion-preguntas">
+
+      <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary" style="background:#6f42c1;border-color:#6f42c1" onclick="abrirModalNuevaPregunta()">
+          <i class="bi bi-plus-lg"></i> Nueva Pregunta
+        </button>
+      </div>
+
+      <div id="contenedorComponentes">
+        <div class="empty-state">
+          <i class="bi bi-hourglass-split d-block"></i>
+          Cargando preguntas…
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: APLICAR CUESTIONARIO ==================== -->
+    <div id="seccion-aplicar" class="d-none">
+
+      <div class="filter-panel">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Año Lectivo</label>
+            <select id="anioLectivoAplicar" class="form-select" onchange="cargarCursosAplicar()">
+              <option value="">Seleccionar…</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Curso</label>
+            <select id="cursoAplicar" class="form-select" onchange="cargarEstudiantesAplicar()">
+              <option value="">Seleccionar…</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Estudiante</label>
+            <select id="estudianteAplicar" class="form-select" onchange="cargarFormularioCuestionario()">
+              <option value="">Seleccionar…</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="contenedorFormulario">
+        <div class="empty-state">
+          <i class="bi bi-person-check d-block"></i>
+          Selecciona un estudiante para ver el cuestionario
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: ANÁLISIS ==================== -->
+    <div id="seccion-analisis" class="d-none">
+
+      <div class="filter-panel">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Año Lectivo</label>
+            <select id="anioLectivoAnalisis" class="form-select" onchange="cargarCursosAnalisis()">
+              <option value="">Seleccionar…</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Curso</label>
+            <select id="cursoAnalisis" class="form-select">
+              <option value="">Seleccionar…</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-primary w-100" style="background:#6f42c1;border-color:#6f42c1" onclick="cargarAnalisis()">
+              <i class="bi bi-search"></i> Analizar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resumenAnalisis" class="d-none">
+        <div class="stats-row" id="statsAnalisis"></div>
+      </div>
+
+      <div id="contenedorAnalisis">
+        <div class="empty-state">
+          <i class="bi bi-bar-chart d-block"></i>
+          Selecciona curso y año lectivo para ver el análisis
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- ===== MODAL: NUEVA / EDITAR PREGUNTA ===== -->
+  <div class="modal fade" id="modalPregunta" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header modal-header-purple">
+          <h5 class="modal-title" id="modalPreguntaTitulo"><i class="bi bi-plus-circle"></i> Nueva Pregunta</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="preguntaEditId">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Componente de Riesgo</label>
+            <select id="preguntaComponente" class="form-select" required></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Texto de la Pregunta</label>
+            <textarea id="preguntaTexto" class="form-control" rows="3" placeholder="Escribe la pregunta aquí…" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Opciones de Respuesta <small class="text-muted">(mínimo 2)</small></label>
+            <div class="text-muted small mb-2"><i class="bi bi-exclamation-triangle-fill text-warning"></i> Marca con <strong>"Riesgo"</strong> las opciones que indican riesgo para el estudiante. Si >= 50 % de sus respuestas son de riesgo se generará una alerta automática.</div>
+            <div id="contenedorOpciones"></div>
+            <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="agregarOpcionInput()">
+              <i class="bi bi-plus"></i> Agregar opción
+            </button>
+          </div>
+          <div id="errorPregunta" class="alert alert-danger d-none"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" style="background:#6f42c1;border-color:#6f42c1" onclick="guardarPregunta()">
+            <i class="bi bi-check-lg"></i> Guardar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./js/services/api.service.js"></script>
+  <script src="./js/auth.utils.js"></script>
+  <script>
+    // ─── Estado global ───────────────────────────────────────────────────────
+    let componentesCache = [];
+    let preguntasPorComponenteCache = [];
+    let respuestasActuales = {};  // preguntaId → opción seleccionada
+    let chartsInstancias = {};
+
+    const COMP_COLORS = ['#1e40af','#166534','#854d0e','#9d174d','#5b21b6','#991b1b','#0f766e','#9a3412'];
+    const CHART_PALETTES = [
+      ['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#14b8a6'],
+      ['#93c5fd','#86efac','#fcd34d','#fca5a5','#d8b4fe','#99f6e4'],
+    ];
+
+    function getCompClass(idx) { return `comp-${idx % 6}`; }
+
+    // ─── Init ────────────────────────────────────────────────────────────────
+    function initPage() {
+      checkAuth();
+      cargarPreguntas();
+      cargarAniosLectivos();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPage);
+    } else {
+      initPage();
+    }
+
+    // ─── Tabs ────────────────────────────────────────────────────────────────
+    function mostrarTab(nombre) {
+      ['preguntas','aplicar','analisis'].forEach(t => {
+        document.getElementById(`seccion-${t}`).classList.toggle('d-none', t !== nombre);
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === nombre);
+      });
+    }
+
+    // ─── Feedback ────────────────────────────────────────────────────────────
+    function mostrarFeedback(msg, tipo = 'success') {
+      const el = document.getElementById('feedbackAlert');
+      el.className = `alert alert-${tipo}`;
+      el.textContent = msg;
+      el.classList.remove('d-none');
+      setTimeout(() => el.classList.add('d-none'), 4000);
+    }
+
+    // ─── BANCO DE PREGUNTAS ──────────────────────────────────────────────────
+
+    async function cargarPreguntas() {
+      try {
+        const data = await apiService.obtenerPreguntasPorComponente();
+        preguntasPorComponenteCache = data;
+        componentesCache = data;
+        renderBancoPreguntas(data);
+      } catch (err) {
+        console.error(err);
+        mostrarFeedback('No se pudieron cargar las preguntas.', 'danger');
+      }
+    }
+
+    function renderBancoPreguntas(componentes) {
+      const contenedor = document.getElementById('contenedorComponentes');
+      if (!componentes.length) {
+        contenedor.innerHTML = `<div class="empty-state"><i class="bi bi-clipboard d-block"></i>No hay componentes de riesgo. Créalos primero en el módulo Riesgo.</div>`;
+        return;
+      }
+
+      let html = '';
+      componentes.forEach((comp, idx) => {
+        const badgeClass = getCompClass(idx);
+        html += `
+          <div class="card-panel mb-4">
+            <div class="panel-header">
+              <h5><span class="componente-badge ${badgeClass}">${comp.nombre}</span></h5>
+              <button class="btn btn-sm btn-outline-secondary" style="border-color:#6f42c1;color:#6f42c1"
+                onclick="abrirModalNuevaPregunta('${comp.id}')">
+                <i class="bi bi-plus"></i> Agregar pregunta
+              </button>
+            </div>
+            <div class="panel-body">`;
+
+        if (!comp.preguntas.length) {
+          html += `<div class="text-muted small"><i class="bi bi-info-circle"></i> Sin preguntas en este componente.</div>`;
+        } else {
+          comp.preguntas.forEach((preg, pi) => {
+            html += `
+              <div class="pregunta-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="pregunta-texto">${pi + 1}. ${escapeHtml(preg.texto)}</div>
+                  <div class="d-flex gap-2 ms-3 flex-shrink-0">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="abrirEditarPregunta('${preg.id}')">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="confirmarEliminarPregunta('${preg.id}', this)">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="mt-1">
+                  ${preg.opciones.map(op => {
+                    const esRiesgo = (preg.opcionesRiesgo || []).includes(op);
+                    return `<span class="opcion-tag ${esRiesgo ? 'opcion-riesgo-tag' : ''}">${escapeHtml(op)}${esRiesgo ? ' <i class="bi bi-exclamation-circle-fill text-danger" title="Opción de riesgo"></i>' : ''}</span>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          });
+        }
+
+        html += `</div></div>`;
+      });
+
+      contenedor.innerHTML = html;
+    }
+
+    // ─── Modal Pregunta ──────────────────────────────────────────────────────
+
+    function abrirModalNuevaPregunta(componenteIdPreselecto = '') {
+      document.getElementById('preguntaEditId').value = '';
+      document.getElementById('preguntaTexto').value = '';
+      document.getElementById('modalPreguntaTitulo').innerHTML = '<i class="bi bi-plus-circle"></i> Nueva Pregunta';
+      document.getElementById('errorPregunta').classList.add('d-none');
+
+      // Llenar selector de componentes
+      const sel = document.getElementById('preguntaComponente');
+      sel.innerHTML = componentesCache.map(c =>
+        `<option value="${c.id}" ${c.id === componenteIdPreselecto ? 'selected' : ''}>${c.nombre}</option>`
+      ).join('');
+
+      // Opciones iniciales (2 por defecto)
+      document.getElementById('contenedorOpciones').innerHTML = '';
+      agregarOpcionInput('');
+      agregarOpcionInput('');
+
+      new bootstrap.Modal(document.getElementById('modalPregunta')).show();
+    }
+
+    function abrirEditarPregunta(id) {
+      // Buscar la pregunta en la cache
+      let pregunta = null;
+      for (const comp of preguntasPorComponenteCache) {
+        const found = comp.preguntas.find(p => p.id === id);
+        if (found) { pregunta = found; break; }
+      }
+      if (!pregunta) return;
+
+      document.getElementById('preguntaEditId').value = id;
+      document.getElementById('preguntaTexto').value = pregunta.texto;
+      document.getElementById('modalPreguntaTitulo').innerHTML = '<i class="bi bi-pencil"></i> Editar Pregunta';
+      document.getElementById('errorPregunta').classList.add('d-none');
+
+      const sel = document.getElementById('preguntaComponente');
+      sel.innerHTML = componentesCache.map(c =>
+        `<option value="${c.id}" ${c.id === pregunta.componenteId ? 'selected' : ''}>${c.nombre}</option>`
+      ).join('');
+
+      document.getElementById('contenedorOpciones').innerHTML = '';
+      const riesgoSet = new Set(pregunta.opcionesRiesgo || []);
+      pregunta.opciones.forEach(op => agregarOpcionInput(op, riesgoSet.has(op)));
+
+      new bootstrap.Modal(document.getElementById('modalPregunta')).show();
+    }
+
+    function agregarOpcionInput(valor = '', esRiesgo = false) {
+      const div = document.createElement('div');
+      div.className = 'd-flex gap-2 mb-2 align-items-center opcion-row';
+      div.innerHTML = `
+        <input type="text" class="form-control opcion-input" placeholder="Opción de respuesta…" value="${escapeHtml(valor)}">
+        <div class="form-check form-switch ms-1 flex-shrink-0">
+          <input class="form-check-input opcion-riesgo" type="checkbox" title="Marcar como opción de riesgo" ${esRiesgo ? 'checked' : ''}>
+          <label class="form-check-label small text-danger fw-semibold" style="white-space:nowrap">Riesgo</label>
+        </div>
+        <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.parentElement.remove()">
+          <i class="bi bi-x"></i>
+        </button>`;
+      document.getElementById('contenedorOpciones').appendChild(div);
+    }
+
+    async function guardarPregunta() {
+      const editId = document.getElementById('preguntaEditId').value;
+      const texto = document.getElementById('preguntaTexto').value.trim();
+      const componenteId = document.getElementById('preguntaComponente').value;
+      const filas = Array.from(document.querySelectorAll('.opcion-row'));
+      const opciones = filas.map(f => f.querySelector('.opcion-input').value.trim()).filter(v => v);
+      const opcionesRiesgo = filas
+        .filter(f => f.querySelector('.opcion-riesgo').checked)
+        .map(f => f.querySelector('.opcion-input').value.trim())
+        .filter(v => v);
+
+      const errEl = document.getElementById('errorPregunta');
+      if (!texto) { errEl.textContent = 'El texto de la pregunta es obligatorio.'; errEl.classList.remove('d-none'); return; }
+      if (opciones.length < 2) { errEl.textContent = 'Debes agregar al menos 2 opciones de respuesta.'; errEl.classList.remove('d-none'); return; }
+      errEl.classList.add('d-none');
+
+      try {
+        if (editId) {
+          await apiService.actualizarPregunta(editId, { texto, opciones, opcionesRiesgo, componenteId });
+          mostrarFeedback('Pregunta actualizada correctamente.');
+        } else {
+          await apiService.crearPregunta({ texto, opciones, opcionesRiesgo, componenteId });
+          mostrarFeedback('Pregunta creada correctamente.');
+        }
+        bootstrap.Modal.getInstance(document.getElementById('modalPregunta')).hide();
+        await cargarPreguntas();
+      } catch (err) {
+        errEl.textContent = err.message || 'Error al guardar la pregunta.';
+        errEl.classList.remove('d-none');
+      }
+    }
+
+    async function confirmarEliminarPregunta(id, btn) {
+      if (!confirm('¿Desactivar esta pregunta? No se eliminará permanentemente.')) return;
+      try {
+        await apiService.eliminarPregunta(id);
+        mostrarFeedback('Pregunta desactivada.');
+        await cargarPreguntas();
+      } catch (err) {
+        mostrarFeedback('Error al desactivar la pregunta.', 'danger');
+      }
+    }
+
+    // ─── APLICAR CUESTIONARIO ────────────────────────────────────────────────
+
+    async function cargarAniosLectivos() {
+      try {
+        const anos = await apiService.obtenerAnosLectivos();
+        const opts = anos.map(a => `<option value="${a.id}">${a.nombre}</option>`).join('');
+        document.getElementById('anioLectivoAplicar').innerHTML = '<option value="">Seleccionar…</option>' + opts;
+        document.getElementById('anioLectivoAnalisis').innerHTML = '<option value="">Seleccionar…</option>' + opts;
+      } catch (_) {}
+    }
+
+    async function cargarCursosAplicar() {
+      const cursoSel = document.getElementById('cursoAplicar');
+      cursoSel.innerHTML = '<option value="">Cargando…</option>';
+      try {
+        const cursos = await apiService.obtenerCursos();
+        cursoSel.innerHTML = '<option value="">Seleccionar…</option>' +
+          cursos.map(c => `<option value="${c.id}">${c.nombreGrado} — ${c.seccion || ''}</option>`).join('');
+      } catch (_) { cursoSel.innerHTML = '<option value="">Error al cargar</option>'; }
+      document.getElementById('estudianteAplicar').innerHTML = '<option value="">Seleccionar…</option>';
+      document.getElementById('contenedorFormulario').innerHTML = `<div class="empty-state"><i class="bi bi-person-check d-block"></i>Selecciona un estudiante para ver el cuestionario</div>`;
+    }
+
+    async function cargarEstudiantesAplicar() {
+      const cursoId = document.getElementById('cursoAplicar').value;
+      const estSel = document.getElementById('estudianteAplicar');
+      if (!cursoId) { estSel.innerHTML = '<option value="">Seleccionar…</option>'; return; }
+      estSel.innerHTML = '<option value="">Cargando…</option>';
+      try {
+        const est = await apiService.obtenerEstudiantesPorCurso(cursoId);
+        estSel.innerHTML = '<option value="">Seleccionar…</option>' +
+          est.map(e => `<option value="${e.id}">${e.apellido}, ${e.nombre} (${e.documento})</option>`).join('');
+      } catch (_) { estSel.innerHTML = '<option value="">Error al cargar</option>'; }
+      document.getElementById('contenedorFormulario').innerHTML = `<div class="empty-state"><i class="bi bi-person-check d-block"></i>Selecciona un estudiante para ver el cuestionario</div>`;
+    }
+
+    async function cargarFormularioCuestionario() {
+      const estudianteId = document.getElementById('estudianteAplicar').value;
+      const anioLectivoId = document.getElementById('anioLectivoAplicar').value;
+      const cont = document.getElementById('contenedorFormulario');
+
+      if (!estudianteId || !anioLectivoId) {
+        cont.innerHTML = `<div class="empty-state"><i class="bi bi-person-check d-block"></i>Selecciona año lectivo y estudiante</div>`;
+        return;
+      }
+
+      cont.innerHTML = `<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>`;
+      respuestasActuales = {};
+
+      try {
+        const [componentesResp, respEstudiante] = await Promise.all([
+          apiService.obtenerPreguntasPorComponente(),
+          apiService.obtenerRespuestasEstudiante(estudianteId, anioLectivoId).catch(() => [])
+        ]);
+
+        // Mapear respuestas ya guardadas
+        respEstudiante.forEach(r => { respuestasActuales[r.preguntaId] = r.respuesta; });
+
+        const todasPreguntas = componentesResp.flatMap(c => c.preguntas || []);
+        if (!todasPreguntas.length) {
+          cont.innerHTML = `<div class="empty-state"><i class="bi bi-clipboard d-block"></i>No hay preguntas en el banco. Agrégalas en la pestaña "Banco de Preguntas".</div>`;
+          return;
+        }
+
+        let html = '';
+        componentesResp.forEach((comp, idx) => {
+          if (!comp.preguntas || !comp.preguntas.length) return;
+          const badgeClass = getCompClass(idx);
+          html += `<div class="card-panel mb-4"><div class="panel-header"><h5><span class="componente-badge ${badgeClass}">${comp.nombre}</span></h5></div><div class="panel-body">`;
+          comp.preguntas.forEach((preg, pi) => {
+            const seleccionada = respuestasActuales[preg.id] || '';
+            html += `<div class="pregunta-card mb-3" data-pregunta-id="${preg.id}">
+              <div class="pregunta-texto">${pi + 1}. ${escapeHtml(preg.texto)}</div>
+              <div class="mt-2">
+                ${preg.opciones.map(op => `
+                  <button type="button" class="opcion-btn ${op === seleccionada ? 'selected' : ''}"
+                    onclick="seleccionarOpcion('${preg.id}', ${JSON.stringify(op)}, this)">
+                    ${escapeHtml(op)}
+                  </button>`).join('')}
+              </div>
+            </div>`;
+          });
+          html += `</div></div>`;
+        });
+
+        html += `<div class="d-flex justify-content-end mb-4">
+          <button class="btn btn-lg" style="background:#6f42c1;border-color:#6f42c1;color:white" onclick="guardarRespuestas('${estudianteId}','${anioLectivoId}')">
+            <i class="bi bi-check-circle"></i> Guardar Respuestas
+          </button>
+        </div>`;
+
+        cont.innerHTML = html;
+      } catch (err) {
+        cont.innerHTML = `<div class="alert alert-danger">Error al cargar el cuestionario: ${err.message}</div>`;
+      }
+    }
+
+    function seleccionarOpcion(preguntaId, opcion, btnEl) {
+      respuestasActuales[preguntaId] = opcion;
+      const card = btnEl.closest('[data-pregunta-id]');
+      card.querySelectorAll('.opcion-btn').forEach(b => b.classList.remove('selected'));
+      btnEl.classList.add('selected');
+    }
+
+    async function guardarRespuestas(estudianteId, anioLectivoId) {
+      const respuestas = Object.entries(respuestasActuales).map(([preguntaId, respuesta]) => ({ preguntaId, respuesta }));
+      if (!respuestas.length) {
+        mostrarFeedback('Debes responder al menos una pregunta.', 'warning');
+        return;
+      }
+      try {
+        const res = await apiService.registrarRespuestas({ estudianteId, anioLectivoId, respuestas });
+        mostrarFeedback(`${res.guardadas} respuesta(s) guardadas correctamente.`);
+      } catch (err) {
+        mostrarFeedback(`Error al guardar: ${err.message}`, 'danger');
+      }
+    }
+
+    // ─── ANÁLISIS ────────────────────────────────────────────────────────────
+
+    async function cargarCursosAnalisis() {
+      const cursoSel = document.getElementById('cursoAnalisis');
+      cursoSel.innerHTML = '<option value="">Cargando…</option>';
+      try {
+        const cursos = await apiService.obtenerCursos();
+        cursoSel.innerHTML = '<option value="">Seleccionar…</option>' +
+          cursos.map(c => `<option value="${c.id}">${c.nombreGrado} — ${c.seccion || ''}</option>`).join('');
+      } catch (_) { cursoSel.innerHTML = '<option value="">Error</option>'; }
+    }
+
+    async function cargarAnalisis() {
+      const cursoId = document.getElementById('cursoAnalisis').value;
+      const anioLectivoId = document.getElementById('anioLectivoAnalisis').value;
+
+      if (!cursoId || !anioLectivoId) {
+        mostrarFeedback('Selecciona año lectivo y curso antes de analizar.', 'warning');
+        return;
+      }
+
+      const cont = document.getElementById('contenedorAnalisis');
+      cont.innerHTML = `<div class="text-center py-4"><div class="spinner-border" style="color:#6f42c1"></div></div>`;
+      document.getElementById('resumenAnalisis').classList.add('d-none');
+
+      // Destruir charts previos
+      Object.values(chartsInstancias).forEach(ch => ch.destroy());
+      chartsInstancias = {};
+
+      try {
+        const data = await apiService.obtenerAnalisisCurso(cursoId, anioLectivoId);
+
+        // Stats
+        document.getElementById('statsAnalisis').innerHTML = `
+          <div class="stat-card blue"><div class="num">${data.totalEstudiantes}</div><div class="lbl">Total Estudiantes</div></div>
+          <div class="stat-card green"><div class="num">${data.conCuestionario}</div><div class="lbl">Con Cuestionario</div></div>
+          <div class="stat-card orange"><div class="num">${data.sinCuestionario}</div><div class="lbl">Sin Cuestionario</div></div>`;
+        document.getElementById('resumenAnalisis').classList.remove('d-none');
+
+        if (!data.analisisPorPregunta.length) {
+          cont.innerHTML = `<div class="empty-state"><i class="bi bi-bar-chart d-block"></i>No hay respuestas registradas para este curso y año lectivo.</div>`;
+          return;
+        }
+
+        // Agrupar por componente
+        const porComp = {};
+        data.analisisPorPregunta.forEach(p => {
+          const cid = p.componente.id;
+          if (!porComp[cid]) porComp[cid] = { nombre: p.componente.nombre, preguntas: [] };
+          porComp[cid].preguntas.push(p);
+        });
+
+        let html = '';
+        let compIdx = 0;
+        for (const [cid, comp] of Object.entries(porComp)) {
+          const badgeClass = getCompClass(compIdx++);
+          html += `<div class="card-panel mb-4"><div class="panel-header"><h5><span class="componente-badge ${badgeClass}">${comp.nombre}</span></h5></div><div class="panel-body">`;
+          html += `<div class="row g-4">`;
+
+          comp.preguntas.forEach((preg, pi) => {
+            const canvasId = `chart-${preg.preguntaId}`;
+            html += `<div class="col-md-6">
+              <div class="analisis-pregunta-card">
+                <h6>${pi + 1}. ${escapeHtml(preg.texto)}</h6>
+                <p class="text-muted small mb-2">${preg.total} respuesta(s)</p>
+                <div class="chart-wrapper">
+                  <canvas id="${canvasId}" height="220"></canvas>
+                </div>
+              </div>
+            </div>`;
+          });
+
+          html += `</div></div></div>`;
+        }
+
+        cont.innerHTML = html;
+
+        // Renderizar gráficas después de insertar en el DOM
+        data.analisisPorPregunta.forEach((preg, idx) => {
+          const canvas = document.getElementById(`chart-${preg.preguntaId}`);
+          if (!canvas) return;
+          const colors = CHART_PALETTES[0].slice(0, preg.opciones.length);
+          chartsInstancias[preg.preguntaId] = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: preg.opciones,
+              datasets: [{ data: preg.opciones.map(op => preg.conteo[op] || 0), backgroundColor: colors, borderWidth: 2 }],
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: { position: 'bottom', labels: { font: { size: 11 } } },
+                tooltip: {
+                  callbacks: {
+                    label: ctx => {
+                      const val = ctx.parsed;
+                      const total = preg.total;
+                      const pct = total ? Math.round(val / total * 100) : 0;
+                      return `${ctx.label}: ${val} (${pct}%)`;
+                    }
+                  }
+                }
+              },
+            },
+          });
+        });
+
+      } catch (err) {
+        cont.innerHTML = `<div class="alert alert-danger">Error al cargar el análisis: ${err.message}</div>`;
+      }
+    }
+
+    // ─── Utilitarios ─────────────────────────────────────────────────────────
+    function escapeHtml(text) {
+      return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+  </script>
+</body>
+</html>

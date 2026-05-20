@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { UnauthorizedException } from '@nestjs/common';
+import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 describe('JwtAuthGuard', () => {
@@ -65,6 +66,36 @@ describe('JwtAuthGuard', () => {
       expect(resultado.email).toBe(user.email);
       expect(resultado.rol).toBe(user.rol);
       expect(resultado.institucionId).toBe(user.institucionId);
+    });
+  });
+  describe('canActivate', () => {
+    it('debería delegar a super.canActivate con el contexto', () => {
+      // Mockear el canActivate del padre para evitar invocar Passport
+      const parentSpy = jest
+        .spyOn(AuthGuard('jwt').prototype, 'canActivate')
+        .mockReturnValue(true);
+
+      const mockContext = {
+        switchToHttp: jest.fn().mockReturnValue({
+          getRequest: jest.fn().mockReturnValue({
+            headers: { authorization: 'Bearer fake-token' },
+          }),
+        }),
+        getType: jest.fn().mockReturnValue('http'),
+        getClass: jest.fn(),
+        getHandler: jest.fn(),
+        getArgs: jest.fn(),
+        getArgByIndex: jest.fn(),
+        switchToRpc: jest.fn(),
+        switchToWs: jest.fn(),
+      } as unknown as ExecutionContext;
+
+      const result = guard.canActivate(mockContext);
+
+      expect(result).toBe(true);
+      expect(parentSpy).toHaveBeenCalledWith(mockContext);
+
+      parentSpy.mockRestore();
     });
   });
 });

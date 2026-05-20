@@ -13,7 +13,8 @@ async function bootstrap() {
   // Crear la aplicación NestJS
   const app = await NestFactory.create(AppModule);
 
-  // Configurar CORS de forma específica
+  // Configurar CORS
+  const isDevelopment = process.env.NODE_ENV === 'development';
   const allowedOrigins = [
     'http://localhost:3001',
     'http://localhost:3000',
@@ -24,7 +25,11 @@ async function bootstrap() {
 
   app.enableCors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (isDevelopment) {
+        // En desarrollo, permitir cualquier origen
+        callback(null, true);
+      } else if (!origin || allowedOrigins.includes(origin)) {
+        // En producción, validar el origin
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS'));

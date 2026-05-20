@@ -261,6 +261,7 @@ GET/POST/PUT/DELETE /api/v1/intervenciones
 ### Guías Disponibles
 - 📖 [INTEGRATION_GUIDE.md](./INTEGRATION_GUIDE.md) - Guía completa (70+ páginas)
 - 📋 [IMPLEMENTATION_SUMMARY.md](./IMPLEMENTATION_SUMMARY.md) - Resumen técnico
+- 🛠️ [MANUAL_TECNICO.md](./MANUAL_TECNICO.md) - Manual técnico del sistema
 - ⚡ [QUICK_START.md](./QUICK_START.md) - Inicio rápido (5 minutos)
 - 🔧 [backend/README.md](./backend/README.md) - Documentación backend
 - 🏗️ [backend/ARCHITECTURE.md](./backend/ARCHITECTURE.md) - Arquitectura

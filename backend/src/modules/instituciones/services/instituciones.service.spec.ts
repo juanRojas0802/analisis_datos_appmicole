@@ -99,6 +99,7 @@ describe('InstitucionesService', () => {
 
       expect(resultado).toEqual(instituciones);
       expect(mockPrismaService.institucion.findMany).toHaveBeenCalledWith({
+        where: { activa: true },
         orderBy: { fechaCreacion: 'desc' },
       });
     });
@@ -215,6 +216,42 @@ describe('InstitucionesService', () => {
       const resultado = await service.actualizar('inst-123', updateDto);
 
       expect(resultado.direccion).toBe('Nueva dirección');
+    });
+    it('debería lanzar ConflictException si el nuevo nombre ya existe en otra institución', async () => {
+      const updateDto = { nombre: 'Colegio Existente' };
+      const otraInstitucion = { id: 'inst-999', nombre: 'Colegio Existente' };
+
+      mockPrismaService.institucion.findUnique
+        .mockResolvedValueOnce(mockInstitucion) // primera búsqueda: encontrado
+        .mockResolvedValueOnce(otraInstitucion); // segunda búsqueda: nombre ya existe
+
+      await expect(service.actualizar('inst-123', updateDto)).rejects.toThrow(ConflictException);
+    });
+
+    it('[RAMA] actualiza con todos los campos opcionales (cubre spreads líneas 119-123)', async () => {
+      const updateDto = {
+        codigoDane: '111222333',
+        tipo: 'PRIVADA' as any,
+        direccion: 'Calle 10 # 20-30',
+        telefono: '3001234567',
+        activa: false,
+      };
+      const actualizada = { ...mockInstitucion, ...updateDto };
+
+      mockPrismaService.institucion.findUnique.mockResolvedValueOnce(mockInstitucion);
+      mockPrismaService.institucion.update.mockResolvedValueOnce(actualizada);
+
+      await service.actualizar('inst-123', updateDto);
+
+      expect(mockPrismaService.institucion.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            codigoDane: '111222333',
+            tipo: 'PRIVADA',
+            activa: false,
+          }),
+        }),
+      );
     });
   });
 

@@ -609,6 +609,65 @@ class ApiService {
   async obtenerEstudiantesPorCurso(cursoId) {
     return await this.request(`/estudiantes?cursoId=${cursoId}`);
   }
+
+  // ==================== CUESTIONARIOS ====================
+
+  /**
+   * POST /cuestionarios/preguntas — Crear pregunta
+   */
+  async crearPregunta(datos) {
+    return await this.request('/cuestionarios/preguntas', { method: 'POST', body: JSON.stringify(datos) });
+  }
+
+  /**
+   * GET /cuestionarios/preguntas/por-componente — Preguntas agrupadas por componente
+   */
+  async obtenerPreguntasPorComponente() {
+    return await this.request('/cuestionarios/preguntas/por-componente');
+  }
+
+  /**
+   * GET /cuestionarios/preguntas?componenteId= — Preguntas planas (con filtro opcional)
+   */
+  async obtenerPreguntas(componenteId = '') {
+    const q = componenteId ? `?componenteId=${componenteId}` : '';
+    return await this.request(`/cuestionarios/preguntas${q}`);
+  }
+
+  /**
+   * PUT /cuestionarios/preguntas/:id — Actualizar pregunta
+   */
+  async actualizarPregunta(id, datos) {
+    return await this.request(`/cuestionarios/preguntas/${id}`, { method: 'PUT', body: JSON.stringify(datos) });
+  }
+
+  /**
+   * DELETE /cuestionarios/preguntas/:id — Desactivar pregunta
+   */
+  async eliminarPregunta(id) {
+    return await this.request(`/cuestionarios/preguntas/${id}`, { method: 'DELETE' });
+  }
+
+  /**
+   * POST /cuestionarios/respuestas — Guardar respuestas de un estudiante
+   */
+  async registrarRespuestas(datos) {
+    return await this.request('/cuestionarios/respuestas', { method: 'POST', body: JSON.stringify(datos) });
+  }
+
+  /**
+   * GET /cuestionarios/respuestas/estudiante/:id?anioLectivoId= — Respuestas de un estudiante
+   */
+  async obtenerRespuestasEstudiante(estudianteId, anioLectivoId) {
+    return await this.request(`/cuestionarios/respuestas/estudiante/${estudianteId}?anioLectivoId=${anioLectivoId}`);
+  }
+
+  /**
+   * GET /cuestionarios/analisis/curso/:cursoId?anioLectivoId= — Análisis del curso
+   */
+  async obtenerAnalisisCurso(cursoId, anioLectivoId) {
+    return await this.request(`/cuestionarios/analisis/curso/${cursoId}?anioLectivoId=${anioLectivoId}`);
+  }
 }
 
 // Exportar instancia singleton

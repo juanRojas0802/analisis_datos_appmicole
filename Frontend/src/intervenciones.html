@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -14,6 +14,10 @@
     body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
 
     .navbar { background: white; box-shadow: 0 2px 4px rgba(0,0,0,.1); margin-bottom: 28px; }
+    .navbar-brand { color: white !important; -webkit-text-fill-color: white !important; font-weight: 800; font-size: 1.15rem; letter-spacing: -.3px; }
+    .navbar-brand i { color: white !important; -webkit-text-fill-color: white !important; }
+    .nav-link { font-size: .93rem !important; padding: .5rem .9rem !important; letter-spacing: .01em; }
+    .nav-link:hover, .nav-link.active { color: white !important; }
 
     /* ---- Tarjetas de stats ---- */
     .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 16px; margin-bottom: 24px; }
@@ -76,12 +80,29 @@
     @media (max-width:768px) {
       .stats-row { grid-template-columns: repeat(2, 1fr); }
     }
-  </style>
+    .hero-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 55%, #0d9488 100%);
+      color: white;
+      padding: 36px 32px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(30,58,138,0.18);
+    }
+    .hero-banner h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .hero-banner p {
+      font-size: 1rem;
+      opacity: 0.92;
+      margin-bottom: 0;
+    }  </style>
 </head>
 
 <body>
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-light">
+  <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container-lg">
       <a class="navbar-brand fw-bold" href="./home.html"><i class="bi bi-people"></i> AppMicole</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -98,8 +119,9 @@
           <li class="nav-item"><a class="nav-link" href="./riesgo.html">Riesgo</a></li>
           <li class="nav-item"><a class="nav-link" href="./reportes.html">Reportes</a></li>
           <li class="nav-item"><a class="nav-link" href="./asistencias.html">Asistencias</a></li>
+          <li class="nav-item"><a class="nav-link" href="./cuestionarios.html">Cuestionarios</a></li>
           <li class="nav-item">
-            <button class="btn btn-outline-danger btn-sm" onclick="handleLogout()">
+            <button class="btn btn-outline-light btn-sm" onclick="handleLogout()">
               <i class="bi bi-box-arrow-right"></i> Salir
             </button>
           </li>

@@ -16,6 +16,7 @@ import { AlertasModule } from '@modules/alertas/alertas.module';
 import { IntervencionesModule } from '@modules/intervenciones/intervenciones.module';
 import { ReportesModule } from '@modules/reportes/reportes.module';
 import { AsistenciasModule } from '@modules/asistencias/asistencias.module';
+import { CuestionariosModule } from '@modules/cuestionarios/cuestionarios.module';
 
 /**
  * Módulo principal de la aplicación
@@ -54,6 +55,7 @@ import { AsistenciasModule } from '@modules/asistencias/asistencias.module';
     IntervencionesModule,
     ReportesModule,
     AsistenciasModule,
+    CuestionariosModule,
   ],
 })
 export class AppModule {}

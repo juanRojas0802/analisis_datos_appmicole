@@ -286,6 +286,47 @@ describe('UsuariosService', () => {
         'newpassword123',
       );
     });
+
+    it('debería lanzar ConflictException si el email ya está registrado', async () => {
+      const updateDto = { email: 'otro@nuevo.com' };
+      const otroUsuario = { id: 'user-999', email: 'otro@nuevo.com' };
+
+      mockPrismaService.usuario.findUnique
+        .mockResolvedValueOnce(mockUsuario)   // usuario actual encontrado
+        .mockResolvedValueOnce(otroUsuario);  // email ya existe en otro usuario
+
+      await expect(service.actualizar('user-123', updateDto)).rejects.toThrow(ConflictException);
+    });
+
+    it('debería actualizar sin verificar email cuando no cambia', async () => {
+      const updateDto = { nombre: 'Sin cambio de email' };
+      const actualizado = { ...mockUsuario, nombre: 'Sin cambio de email' };
+
+      mockPrismaService.usuario.findUnique.mockResolvedValueOnce(mockUsuario);
+      mockPrismaService.usuario.update.mockResolvedValueOnce(actualizado);
+
+      const resultado = await service.actualizar('user-123', updateDto);
+
+      // Solo una llamada a findUnique (no busca email duplicado)
+      expect(mockPrismaService.usuario.findUnique).toHaveBeenCalledTimes(1);
+      expect(resultado.nombre).toBe('Sin cambio de email');
+    });
+
+    it('debería actualizar apellido, rol y activo (cubre ramas true de esos spreads)', async () => {
+      const updateDto = { apellido: 'NuevoApellido', rol: 'DOCENTE' as any, activo: false };
+      const actualizado = { ...mockUsuario, apellido: 'NuevoApellido', rol: 'DOCENTE', activo: false };
+
+      mockPrismaService.usuario.findUnique.mockResolvedValueOnce(mockUsuario);
+      mockPrismaService.usuario.update.mockResolvedValueOnce(actualizado);
+
+      await service.actualizar('user-123', updateDto);
+
+      expect(mockPrismaService.usuario.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ apellido: 'NuevoApellido', rol: 'DOCENTE', activo: false }),
+        }),
+      );
+    });
   });;
 
   describe('eliminar', () => {

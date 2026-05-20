@@ -86,6 +86,7 @@ model Institucion {
   aniosLectivos  AnioLectivo[]
   componentes    ComponenteRiesgo[]
   variables      VariableRiesgo[]
+  preguntas      Pregunta[]
 
   @@map("instituciones")
 }
@@ -127,6 +128,7 @@ model Usuario {
   valoresVariables ValorVariableEstudiante[] @relation("registradoPor")
   intervenciones   Intervencion[] @relation("usuarioIntervencion")
   asistencias      Asistencia[]    @relation("registradoAsistencia")
+  respuestasCuestionario RespuestaCuestionario[] @relation("registradoCuestionario")
 
   @@map("usuarios")
   @@index([institucionId])
@@ -204,6 +206,7 @@ model AnioLectivo {
   alertas        Alerta[]
   intervenciones Intervencion[]
   asistencias    Asistencia[]
+  respuestasCuestionario RespuestaCuestionario[]
 
   @@map("anios_lectivos")
   @@unique([ano, institucionId])
@@ -234,6 +237,7 @@ model Estudiante {
   alertas           Alerta[]
   intervenciones    Intervencion[]
   asistencias       Asistencia[]
+  respuestasCuestionario RespuestaCuestionario[]
 
   @@map("estudiantes")
   @@unique([documento, institucionId])
@@ -255,6 +259,7 @@ model ComponenteRiesgo {
 
   // Relaciones
   variables      VariableRiesgo[]
+  preguntas      Pregunta[]
 
   @@map("componentes_riesgo")
   @@unique([nombre, institucionId])
@@ -412,5 +417,56 @@ model Asistencia {
   @@index([estudianteId])
   @@index([cursoId])
   @@index([fecha])
+  @@index([anioLectivoId])
+}
+
+// ========================================
+// ENTIDADES DE CUESTIONARIOS
+// ========================================
+
+/// Pregunta cerrada asociada a un componente de riesgo
+model Pregunta {
+  id             String   @id @default(cuid())
+  texto          String   @db.Text
+  opciones       String[] // Opciones de respuesta (ej: ["Nunca","A veces","Siempre"])
+  opcionesRiesgo String[] // Subconjunto de opciones que indican riesgo
+  activa         Boolean  @default(true)
+  orden          Int      @default(0)
+  fechaCreacion  DateTime @default(now())
+  fechaActualizacion DateTime @updatedAt
+
+  // Relaciones
+  componenteId   String
+  componente     ComponenteRiesgo @relation(fields: [componenteId], references: [id], onDelete: Cascade)
+  institucionId  String
+  institucion    Institucion @relation(fields: [institucionId], references: [id], onDelete: Cascade)
+
+  respuestas     RespuestaCuestionario[]
+
+  @@map("preguntas")
+  @@index([componenteId])
+  @@index([institucionId])
+}
+
+/// Respuesta de un estudiante a una pregunta de cuestionario
+model RespuestaCuestionario {
+  id             String   @id @default(cuid())
+  respuesta      String   // Valor elegido de opciones[]
+  fechaCreacion  DateTime @default(now())
+
+  // Relaciones
+  preguntaId     String
+  pregunta       Pregunta   @relation(fields: [preguntaId], references: [id], onDelete: Cascade)
+  estudianteId   String
+  estudiante     Estudiante @relation(fields: [estudianteId], references: [id], onDelete: Cascade)
+  anioLectivoId  String
+  anioLectivo    AnioLectivo @relation(fields: [anioLectivoId], references: [id], onDelete: Restrict)
+  registradoPorId String
+  registradoPor  Usuario    @relation("registradoCuestionario", fields: [registradoPorId], references: [id], onDelete: Restrict)
+
+  @@unique([preguntaId, estudianteId, anioLectivoId])
+  @@map("respuestas_cuestionario")
+  @@index([estudianteId])
+  @@index([preguntaId])
   @@index([anioLectivoId])
 }
